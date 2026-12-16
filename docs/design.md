@@ -41,6 +41,24 @@ question -> mine, edition, section -> filtered hybrid search -> re-rank -> best 
 | Mark raised digits as `^` | `14.47` with footnote 4 otherwise reads `14.474` | Plain text alone |
 | Citations checked by code | A model can invent a quote, and code can detect it | Trusting the model |
 
+## First search trial
+
+A quick check before the real test set exists, on the newest report of each of 31 mines, with the mine filter on. These
+are rough automatic checks, not the project's measured score.
+
+| Question | Success means | Meaning | Keywords | Both |
+|---|---|---|---|---|
+| What are the proven and probable mineral reserves at [mine]? | Current reserves table, or the page saying there are none, in the top 8 | 17 | 31 | 29 |
+| The same in French | Same | 21 | 23 | 24 |
+| Where does the site get its electricity? | First card is about power supply | 22 | 8 | 18 |
+| The same in French | Same | 21 | 4 | 17 |
+
+Keywords win when the question uses the report's own words. Meaning wins when it does not. Merging is the safest of the
+three, but not the best on every question, so a re-ranker and better question handling come next.
+
+Loading all 24,893 cards took 11 minutes on an RTX 3050. A second load added none and took 20 seconds. The approximate
+search returned 99.8% of the cards that an exact search returns.
+
 ## Out of scope for the first version
 
 Reading maps and charts, agents, and online hosting.
@@ -53,3 +71,6 @@ Reading maps and charts, agents, and online hosting.
 - Figures are kept as printed, including the companies' own typing errors. Known ones are noted in `reports.yaml`.
 - Two figures separated by a single space, such as `100 200`, are read as one number by the keyword search, because some reports write thousands that way.
 - Some reports write thousands with a space (`3 767`), others with a comma (`3,767`). The text is kept as printed. Keyword search treats both as the same number, and the number checks must do so too.
+- A report can hold old figures beside current ones. Ity's 2019 report has a table of "prior" 2018 reserves, and it ranks first for the reserves question.
+- Reference lists (section 27) contain French titles, so they attract French questions.
+- Years in a question are not yet understood. Comparing two editions needs the `--all-editions` option.
