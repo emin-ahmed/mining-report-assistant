@@ -277,7 +277,7 @@
   split: held-back
   language: en
   question: What total royalty was used when optimising the pits at Fekola?
-  answer: 8.25% under the 2012 mining code
+  answer: 8.25% at the Fekola and Cardinal pits (2012 mining code), 15.35% assumed for Anaconda and Dandoko (2023 code)
   evidence:
   - report: fekola-2023
     pages: [42, 212, 219, 251]
