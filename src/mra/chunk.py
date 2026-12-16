@@ -10,10 +10,13 @@ PROSE_WORDS = 240      # aim for passages of about this size
 TABLE_WORDS = 600      # longer tables are split between rows
 MIN_WORDS = 12
 
-CAPTION = re.compile(r"^\s*Table\s+(\d{1,2}(?:[-.–]\d{1,3})?[a-zA-Z]?)\s*[:.–-]?\s+(\S.*)$", re.I)
+TABLE_NUMBER = r"^\s*Table\s+(\d{1,2}(?:[-.–—]\d{1,3}){0,2}[a-zA-Z]?)"
+CAPTION = re.compile(TABLE_NUMBER + r"\s*[:.–-]?\s+(\S.*)$", re.I)
+CAPTION_NUMBER_ALONE = re.compile(TABLE_NUMBER + r"\s*[:.–-]?\s*$", re.I)
 CAPTION_IS_SENTENCE = re.compile(
     r"^(and|or|to|is|are|was|were|has|have|below|above|shows?|presents?|provides?|details?|lists?|gives?|"
     r"summari[sz]es|tabulates|following|notes?|contains?|outlines?|illustrates?|includes?|compares?|describes?|reports?|in|for|with)(?!\w)|^\([^)]*\)\.\s")
+VERB = re.compile(r"\b(is|are|was|were|has|have|had|will|can|may)\b")
 FIGURE = re.compile(r"^\s*(Figure|Plate|Photo)\s+\d", re.I)
 SUBHEAD = re.compile(r"^\s{0,14}(\d{1,2}(?:\.\d{1,2}){1,3})\.?\s+([A-Z][^.]{2,100}|[A-Z].{2,100}[^.,;:])$")
 NOTE_START = re.compile(r"^\s*(table\s+\S+\s+)?(notes?|sources?)\b", re.I)
@@ -49,6 +52,10 @@ class Line:
 def is_caption(line: str) -> bool:
     m = CAPTION.match(line)
     if not m or DOT_LEADER.search(line) or len(line.strip()) > 200:
+        return False
+    if line[m.end(1):].startswith(".") and VERB.search(m[2]):  # the number closed the previous sentence
+        return False
+    if line[m.end(1):].startswith(" ") and re.match(r"\d{1,2}\s+[a-z]", m[2]):  # "Table 16 4 presents"
         return False
     return not CAPTION_IS_SENTENCE.match(m[2])
 
@@ -117,6 +124,57 @@ def _table_end(lines: list[Line], start: int, section: int, sub: str | None, mar
                 break
         blank, i = False, i + 1
     return i
+
+
+def join_captions(pages: list[list[str]]) -> list[list[str]]:
+    """Put a table's title back beside its number where a report prints them on two centred lines."""
+    joined = []
+    margins = _margins(pages)
+    for p, lines in enumerate(pages, 1):
+        out, i = [], 0
+        while i < len(lines):
+            line, j = lines[i], i + 1
+            if CAPTION_NUMBER_ALONE.match(line) and _indent(line) > margins[p] + 8:  # not a wrapped sentence
+                while j < len(lines) and not lines[j].strip():
+                    j += 1
+                title = lines[j] if j < len(lines) else ""
+                if _columns(title) == 1 and len(title.strip()) <= 120 and not title.rstrip().endswith("."):
+                    line, i = f"{line.rstrip()} {title.strip()}", j
+            out.append(line)
+            i += 1
+        joined.append(out)
+    return joined
+
+
+def lift_captions(pages: list[list[str]]) -> list[list[str]]:
+    """Move captions above their tables in a report that prints them below, so one rule fits all."""
+    above = below = 0
+    for lines in pages:
+        filled = [l for l in lines if l.strip()]
+        for i, line in enumerate(filled):
+            if is_caption(line):
+                before = sum(_columns(l) >= 2 for l in filled[max(0, i - 3):i]) >= 2
+                after = sum(_columns(l) >= 2 for l in filled[i + 1:i + 6]) >= 2
+                above += before and not after
+                below += after and not before
+    if above <= below:
+        return pages
+    lifted = []
+    for lines in pages:
+        out: list[str] = []
+        floor = 0  # nothing above this line may be claimed by the next table
+        for line in lines:
+            if is_caption(line):
+                top = len(out)
+                while top > floor and not (_columns(out[top - 1]) == 1 and (
+                        _is_prose(out[top - 1]) or out[top - 1].rstrip().endswith((".", ":")) or SUBHEAD.match(out[top - 1]))):
+                    top -= 1
+                out.insert(top, line)
+                floor = len(out)
+            else:
+                out.append(line)
+        lifted.append(out)
+    return lifted
 
 
 def _dedent(texts: list[str]) -> str:
@@ -214,3 +272,5 @@ def chunk_report(report: str, pages: list[list[str]], sections: dict[int, Sectio
             i += 1
         flush()
     return passages
+
+

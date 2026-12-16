@@ -1,5 +1,113 @@
 # Public technical reports (Canadian standard NI 43-101). The PDFs belong to the companies and are not stored here.
 # The sha256 value pins the exact file each result was checked against.
+# The id ends with the year of the effective date, which can be earlier than the year of publication.
+# operator and ownership are as stated in that report. They can have changed since.
+- id: agbaou-2023
+  mine: Agbaou
+  country: Côte d'Ivoire
+  operator: Allied Gold
+  effective_date: 2023-07-05
+  ownership: Allied 85%, State of Côte d'Ivoire 10%, SODEMI 5%
+  url: https://s203.q4cdn.com/846800919/files/doc_downloads/ProjectsTechnicalReports/CoteMine/DA18199_Allied_Agbaou_NI_43-101_FINAL.PDF
+  pages: 99
+  sha256: f13bd6dbd963401239bcf971d323aecc92d25fb8924874902fe6967a16dfe266
+- id: asanko-2022-02
+  mine: Asanko
+  country: Ghana
+  operator: Galiano Gold
+  effective_date: 2022-02-28
+  ownership: Galiano 45%, Gold Fields 45%, Government of Ghana 10%
+  aliases: [Asanko Gold Mine, Nkran, Esaase]
+  url: https://minedocs.com/22/Asanko-TR-02282022.pdf
+  pages: 431
+  sha256: 4ffe7f72ca65de9176b85b4f385b5a445c900b191d1951f8938d6eea5e29850d
+- id: asanko-2022-12
+  mine: Asanko
+  country: Ghana
+  operator: Galiano Gold
+  effective_date: 2022-12-31
+  ownership: Galiano 45%, Gold Fields 45%, Government of Ghana 10%
+  aliases: [Asanko Gold Mine, Nkran, Esaase]
+  url: https://minedocs.com/19/Asanko-FS-12312022.pdf
+  pages: 417
+  sha256: 2609f69e8c1c51cc04d8f1203e7c24b33ba43411419f08b358c61d093183b59a
+- id: assafou-2024
+  mine: Assafou
+  country: Côte d'Ivoire
+  operator: Endeavour Mining
+  effective_date: 2024-08-30
+  ownership: Endeavour 100% of the exploration permit; the State is entitled to 10% of the mining company
+  aliases: [Assafo-Dibibango, Assafo, Dibibango, Iguela]
+  url: https://minedocs.com/28/Assafo-Dibibango-PFS-08302024.pdf
+  pages: 716
+  sha256: 536276031ae8df78996ce6a239c66e1a3b4174665f0edfe4a5f7a3f3385ec8ee
+- id: bibiani-2022
+  mine: Bibiani
+  country: Ghana
+  operator: Asante Gold
+  effective_date: 2022-02-28
+  ownership: Asante 100%, with a 10% free carried interest for the Government of Ghana
+  url: https://minedocs.com/19/Bibiani-TR-02282022.pdf
+  pages: 197
+  sha256: 49f817f7a6500352c5745b9c54c73f1c8bdcd6217a1f3dd250192b5457aa691c
+- id: bibiani-2023
+  mine: Bibiani
+  country: Ghana
+  operator: Asante Gold
+  effective_date: 2023-12-31
+  ownership: Asante 100%, with a 10% free carried interest for the Government of Ghana
+  url: https://minedocs.com/27/Bibiani-TR-12312023.pdf
+  pages: 286
+  sha256: 2b649672430edd2d3f00df33be3cb91d34e8dc95c1c3bedb380eaa8d09483450
+- id: bonikro-2023
+  mine: Bonikro
+  country: Côte d'Ivoire
+  operator: Allied Gold
+  effective_date: 2023-07-05
+  ownership: Allied 89.89% of Bonikro and 89.80% of Hiré, State of Côte d'Ivoire 10%
+  aliases: [Hiré]
+  url: https://s203.q4cdn.com/846800919/files/doc_downloads/ProjectsTechnicalReports/CoteMine/DA18199_Allied_Gold_Bonikro_NI_43-101_Final.PDF
+  pages: 122
+  sha256: bafd1b07104b32dc0b97c3280a17beb6d4509b95877017668d483af8d5e806c8
+- id: chirano-2021
+  mine: Chirano
+  country: Ghana
+  operator: Asante Gold
+  effective_date: 2021-12-31
+  ownership: Asante 90%, Government of Ghana 10%
+  url: https://minedocs.com/24/Chirano-Gold-Mine-TR-12312021.pdf
+  pages: 251
+  sha256: 08f733115cb74110595cbedff5117a5d3603212e91d752ea501b2f6fcc3362d1
+- id: edikan-2021
+  mine: Edikan
+  country: Ghana
+  operator: Perseus Mining
+  effective_date: 2021-12-31
+  ownership: Perseus, with a 10% free carried interest for the Government of Ghana
+  aliases: [Ayanfuri]
+  notes: The report's own list of tables uses older numbers than the tables themselves. Table numbers here are those printed on the tables.
+  url: https://perseusmining.com/wp-content/uploads/2022/05/Edikan_NI_43_101_Technical_Report_2022.pdf
+  pages: 245
+  sha256: 2c00dcc93c7b8dcd0a178b5d072a6bbb511c1b90686e5c03001042533cd0f01e
+- id: essakane-2018
+  mine: Essakane
+  country: Burkina Faso
+  operator: IAMGOLD
+  effective_date: 2018-06-05
+  ownership: IAMGOLD 90%, Government of Burkina Faso 10%
+  url: https://s202.q4cdn.com/468687163/files/doc_downloads/essakane_goldm/Essakane_2018.pdf
+  pages: 377
+  sha256: fe0b87ff900a4cb647ec435f7b71520350d89f419af1f29dfbfdc12fb4cb3cbd
+- id: essakane-2019
+  mine: Essakane
+  country: Burkina Faso
+  operator: IAMGOLD
+  effective_date: 2019-11-06
+  ownership: IAMGOLD 90%, Government of Burkina Faso 10%
+  notes: Published in January 2020. Some landscape pages use a broken font, which is repaired when the text is read.
+  url: https://s202.q4cdn.com/468687163/files/doc_downloads/essakane_goldm/Essakane_2020.pdf
+  pages: 426
+  sha256: 89355f182b3ee336a93345e3c98bba3726c94473cfd88314e4f2c79bc1d3e56c
 - id: essakane-2023
   mine: Essakane
   country: Burkina Faso
@@ -19,6 +127,73 @@
   url: https://s204.q4cdn.com/324791784/files/doc_downloads/2025/10/22/Fekola-Technical_Report-December-31-2023.pdf
   pages: 360
   sha256: 8bb0c70ffade024ca3c1861aca1d9d14b14e222dfbe93d567e8084b79e1f9408
+- id: guelb-moghrein-2016
+  mine: Guelb Moghrein
+  country: Mauritania
+  operator: First Quantum Minerals
+  effective_date: 2016-03-30
+  ownership: First Quantum 100%
+  aliases: [Moghrein, Akjoujt]
+  url: https://minedocs.com/12/GuelbMoghrein_Technical_032016.pdf
+  pages: 109
+  sha256: cef8f814f0a18efd7a1f9bdb4002eda01d2273f54a51373298069a378d682203
+- id: ity-2019
+  mine: Ity
+  country: Côte d'Ivoire
+  operator: Endeavour Mining
+  effective_date: 2019-12-31
+  ownership: Endeavour 85%, State of Côte d'Ivoire 10%, SODEMI 5%
+  url: https://edv-14806-s3.s3.eu-west-2.amazonaws.com/files/5017/1758/8205/ity-technical-report.pdf
+  pages: 406
+  sha256: 55cae814be94a859dacb7791185d9a22efea00c5036aa8faef9d4d0e5a878068
+- id: kalana-2020
+  mine: Kalana
+  country: Mali
+  operator: Endeavour Mining
+  effective_date: 2020-12-31
+  ownership: Endeavour 80%, Government of Mali 20%
+  url: https://minedocs.com/21/Kalana_PFS_12312020.pdf
+  pages: 425
+  sha256: 963199447e98231a5f9f3f9a012c5cef7c7288f9710a401fd9cdd6218a7068b2
+- id: kibali-2025
+  mine: Kibali
+  country: Democratic Republic of the Congo
+  operator: Barrick
+  effective_date: 2025-12-31
+  ownership: Barrick 45%, AngloGold Ashanti 45%, SOKIMO 10%
+  url: https://s25.q4cdn.com/322814910/files/doc_downloads/kibali/2026/Barrick_Kibali_NI43-101_TechnicalReport_February2026.pdf
+  pages: 367
+  sha256: 12dc4972e13079a1b8a25ab2771a6d02c19b8d83924aefe23cff71513475d07e
+- id: kubi-2022
+  mine: Kubi
+  country: Ghana
+  operator: Asante Gold
+  effective_date: 2022-03-11
+  ownership: Kubi Gold (Barbados) 100%, being acquired by Asante
+  notes: Preliminary economic assessment with no Mineral Reserves. Captions are printed below the tables.
+  url: https://minedocs.com/19/Kubi-PEA-03112022.pdf
+  pages: 162
+  sha256: 1b3a32d284e90e9fb9d660450f908f2962bfa3236718408f243751249648fc8a
+- id: kurmuk-2023
+  mine: Kurmuk
+  country: Ethiopia
+  operator: Allied Gold
+  effective_date: 2023-06-09
+  ownership: Allied 64.46%
+  url: https://s203.q4cdn.com/846800919/files/doc_downloads/ProjectsTechnicalReports/KurmukMine/DA18199_Allied_Gold_Kurmuk_Gold_Project_NI_43-101_Final.PDF
+  pages: 129
+  sha256: 1f0c85f3445def6e29994f60618b9fdff3adb94768e9180d25807fdf5489c49d
+- id: lafigue-2022
+  mine: Lafigué
+  country: Côte d'Ivoire
+  operator: Endeavour Mining
+  effective_date: 2022-06-01
+  ownership: Endeavour 80%, State of Côte d'Ivoire 10%, SODEMI 10%
+  aliases: [Lafigue, Fetekro, Fétékro]
+  notes: Table 18-18 prints four rainfall depths with a footnote digit typed into the number, for example 2591 for 259 with note 1. The figures are kept as printed.
+  url: https://minedocs.com/19/Lafigu%C3%A9-Fetekro-FS-06012022.pdf
+  pages: 1013
+  sha256: ef6a01979b56d5b690eed8ef57952a4070080520f36984949a5b4ad8449a2270
 - id: loulo-gounkoto-2022
   mine: Loulo-Gounkoto
   country: Mali
@@ -29,6 +204,88 @@
   url: https://minedocs.com/24/loulo-gounkoto-tr-12312022.pdf
   pages: 429
   sha256: 9b6576c159a0375c81e92d9b1fd51cafc059f5c76a213bf6e12a4c545db57c87
+- id: lumwana-2024
+  mine: Lumwana
+  country: Zambia
+  operator: Barrick
+  effective_date: 2024-12-31
+  ownership: Barrick 100%
+  aliases: [Chimiwungo, Malundwe]
+  url: https://minedocs.com/28/Lumwana-TR-12312024.pdf
+  pages: 318
+  sha256: 6db16f37c4a0971c18974d323a5b1abef397dae4d158f3be91fd049308c0e71f
+- id: mana-2017
+  mine: Mana
+  country: Burkina Faso
+  operator: SEMAFO
+  effective_date: 2017-12-31
+  ownership: SEMAFO 90%, Government of Burkina Faso 10%
+  aliases: [Siou]
+  url: https://edv-14806-s3.s3.eu-west-2.amazonaws.com/files/9817/1760/1670/mana-technical-report.pdf
+  pages: 260
+  sha256: 2859f77298257277b62bd62f6ce2adae7926840661e7d6c7c64d47f5f5289211
+- id: massawa-2018
+  mine: Massawa
+  country: Senegal
+  operator: Barrick
+  effective_date: 2018-12-31
+  ownership: Barrick 83.25%, Republic of Senegal 10%, CSTTAO 6.75%
+  superseded_by: Sabodala-Massawa
+  notes: Published in July 2019.
+  url: https://edv-14806-s3.s3.eu-west-2.amazonaws.com/files/9517/1768/8520/sgo-mass-pfs-2019.pdf
+  pages: 399
+  sha256: 074929c50248ea3c4f567687ff193abc67d85d1eaf36e7d9a677c56abe015ec6
+- id: namdini-2018
+  mine: Namdini
+  country: Ghana
+  operator: Cardinal Resources
+  effective_date: 2018-10-25
+  ownership: Cardinal 100%, with a 10% free carried interest for the Government of Ghana
+  url: https://minedocs.com/12/Namdini-Gold-Project-25-Oct-2018-PFS.pdf
+  pages: 359
+  sha256: 54a52f2cef59eeee68cabbe92a12e4fc34c767716261bca86e2d80b4b76c3d82
+- id: natougou-2016
+  mine: Natougou
+  country: Burkina Faso
+  operator: SEMAFO
+  effective_date: 2016-03-23
+  ownership: SEMAFO 90%, Government of Burkina Faso 10%
+  aliases: [Boungou]
+  url: https://s2.q4cdn.com/795832262/files/doc_downloads/natougou-development/Natougou-Gold-Deposit-Project_NI-43-101-_-March-23-2016.pdf
+  pages: 415
+  sha256: 4ac27cd7214b27be4502b48ffcbaaf3da9ef1a489b4c4c0257e8b46dba8064a7
+- id: prestea-2017
+  mine: Prestea
+  country: Ghana
+  operator: Golden Star Resources
+  effective_date: 2017-12-31
+  ownership: Golden Star 90%, Government of Ghana 10%
+  aliases: [Bogoso, Bogoso-Prestea, Bogoso/Prestea]
+  notes: Section 25 holds both the conclusions and the recommendations, so there is no separate section 26. References are numbered 26.
+  url: https://s28.q4cdn.com/583965976/files/doc_multimedia/portfolios/prestea-2018.pdf
+  pages: 287
+  sha256: b5c93a463d18e0c51587cc9aa1ee86975573a747e0846166ecbde5af73f388b5
+- id: sabodala-2017
+  mine: Sabodala
+  country: Senegal
+  operator: Teranga Gold
+  effective_date: 2017-08-30
+  ownership: Teranga 90%, Republic of Senegal 10%
+  superseded_by: Sabodala-Massawa
+  notes: Mineral Reserves and Resources are effective 30 June 2017.
+  url: https://edv-14806-s3.s3.eu-west-2.amazonaws.com/files/3117/1768/8592/sabodala-gold-project-2017-ni-43-101-technical-report.pdf
+  pages: 276
+  sha256: 10fd86cb7f1a648a8d78ff5745118a1f29afd3a3db82b87910bf77ab1d6a5131
+- id: sabodala-massawa-2021
+  mine: Sabodala-Massawa
+  country: Senegal
+  operator: Endeavour Mining
+  effective_date: 2021-12-31
+  ownership: Endeavour 90%, Republic of Senegal 10%
+  aliases: [Sabodala, Massawa]
+  url: https://minedocs.com/24/Sabodala-Massawa-TR-12312021.pdf
+  pages: 688
+  sha256: d82de934a1e6de53049e73d0e273424a65e599433254953b79184d33b57ec3df
 - id: sabodala-massawa-2025
   mine: Sabodala-Massawa
   country: Senegal
@@ -39,6 +296,66 @@
   url: https://edv-14806-s3.s3.eu-west-2.amazonaws.com/files/4517/7504/1492/EDV_-_2026_Sabodala-Massawa_Technical_Report.pdf
   pages: 807
   sha256: 8504ef1a7862445038cdc450e00b0ab3fd8a25b3802182bd223d04ef418b1bb6
+- id: sadiola-2023
+  mine: Sadiola
+  country: Mali
+  operator: Allied Gold
+  effective_date: 2023-06-12
+  ownership: Allied 80%, Government of Mali 20%
+  url: https://s203.q4cdn.com/846800919/files/doc_downloads/DA18199_Allied_Gold_Sadiola_Gold_Project_NI_43-101_Final.pdf
+  pages: 168
+  sha256: 3787561865f0ef7e488c720a98fffb5c5528adb3bbd326963d26a20e0e95a154
+- id: sanbrado-2019
+  mine: Sanbrado
+  country: Burkina Faso
+  operator: West African Resources
+  effective_date: 2019-03-25
+  ownership: West African Resources 90%, Government of Burkina Faso 10%
+  notes: Section numbers are lost when the text is extracted, so sections are found by their capital-letter titles and have no numbered subsections.
+  url: https://minedocs.com/21/Sanbrado-FS-03252019.pdf
+  pages: 412
+  sha256: a9a882e2924200b3948148c8d06ecfa5771a997de246d1f928c67c5be3209344
+- id: seguela-2020
+  mine: Séguéla
+  country: Côte d'Ivoire
+  operator: Roxgold
+  effective_date: 2020-04-14
+  ownership: Roxgold 100% of the permits; the State is entitled to 10% of the mining company
+  aliases: [Seguela]
+  notes: Preliminary economic assessment. Tables are numbered from 1 to 99 across the report, not by section.
+  url: https://minedocs.com/20/Seguela_PEA_04142020.pdf
+  pages: 333
+  sha256: 72e283dffa4911e744edc194890228a34eda8d5f7e6151d1d4a4ef7e48113abd
+- id: sissingue-2015
+  mine: Sissingué
+  country: Côte d'Ivoire
+  operator: Perseus Mining
+  effective_date: 2015-05-29
+  ownership: Perseus 85%, State of Côte d'Ivoire 10%, SOMICI 5%
+  aliases: [Sissingue, Tengrela]
+  notes: The report prints an issue date of 29 May 2015 and no separate effective date. About 90 appendix pages are scanned charts without text.
+  url: https://perseusmining.com/wp-content/uploads/2021/09/20150925_Sissingue_NI43-101.pdf
+  pages: 533
+  sha256: 240c8134bf36b6a5b4c89af85d98aa1d270009bdc75d319e7d8f65bfdb968cac
+- id: tarkwa-2021
+  mine: Tarkwa
+  country: Ghana
+  operator: Gold Fields
+  effective_date: 2021-12-31
+  ownership: Gold Fields 90%, Government of Ghana 10%
+  notes: Mineral Resources and Reserves are stated as Gold Fields' attributable 90% share, not 100% of the mine.
+  url: https://minedocs.com/23/Tarkwa-TR-12312021.pdf
+  pages: 126
+  sha256: fc85418d9ef04d92f42b43ffe10a22f69c947e84de97e6fe71d51dcd8b7c629c
+- id: tasiast-2019
+  mine: Tasiast
+  country: Mauritania
+  operator: Kinross
+  effective_date: 2019-10-31
+  ownership: Kinross 100%
+  url: https://minedocs.com/20/Tasiast_Technical_Report_10312019.pdf
+  pages: 216
+  sha256: 497c46d4e2f684d2fa189765f42813ebb1bf262f40137f505a66240e828af5a1
 - id: tasiast-2024
   mine: Tasiast
   country: Mauritania
@@ -48,3 +365,22 @@
   url: https://s204.q4cdn.com/896213035/files/doc_downloads/technical_reports/2019/Kinross-Tasiast-NI-43-101-Technical-Report-Oct-2019-FINAL.pdf
   pages: 255
   sha256: 346bdd6ab2000c6f4d047f30df9dcb654ab4665b817058e0e93ecdb6cd598571
+- id: wassa-2020
+  mine: Wassa
+  country: Ghana
+  operator: Golden Star Resources
+  effective_date: 2020-12-31
+  ownership: Golden Star 90%, Government of Ghana 10%
+  url: https://minedocs.com/21/Wassa-TR-12312020.pdf
+  pages: 345
+  sha256: 77a152c875423e257d65ad583f9ea58187dcc6060b8ca92043819a8896ebbe9a
+- id: yaoure-2017
+  mine: Yaouré
+  country: Côte d'Ivoire
+  operator: Perseus Mining
+  effective_date: 2017-11-03
+  ownership: Perseus 100% of the permits; the State is entitled to 10% of the mining company
+  aliases: [Yaoure]
+  url: https://perseusmining.com/wp-content/uploads/2021/09/20171218_Yaoure_NI43-101.pdf
+  pages: 294
+  sha256: 684449f2838f373be0dafcd8f5c57e9044917645a49ace2f8e1cce8b415e59d1

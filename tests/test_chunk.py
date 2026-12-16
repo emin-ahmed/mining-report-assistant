@@ -1,4 +1,4 @@
-from mra.chunk import chunk_report, is_caption
+from mra.chunk import chunk_report, is_caption, join_captions, lift_captions
 from mra.parse import SectionStart
 
 
@@ -127,3 +127,71 @@ def test_blank_lines_between_table_rows_are_removed():
     p = ["15. MINERAL RESERVES", "Table 15-23: Underground", "", "Deposit       Tonnes     Grade", "", "West 1        960        4.8", "", "TOTAL         3 767      4.3"]
     t = next(c for c in chunks([p], {15: S(1, 0, "MINERAL RESERVES")}) if c.kind == "table")
     assert "\n\n" not in t.text and "3 767" in t.text
+
+
+def test_captions_with_three_part_and_mixed_numbers():
+    assert is_caption("Table 13.10.7    Lime Consumption Results")
+    assert is_caption("Table 1.3-5     Pit Design Summary")
+    assert is_caption("Table 6b Standards Used and Summary Results at Prestea")
+    assert not is_caption("Table 1.3-5 summarises the pit design by stage. Nearly 97% of the project ore")
+    assert not is_caption("Table 10-1 for total quantities.")
+
+
+def test_caption_number_alone_on_a_centred_line_is_joined_to_its_title():
+    """Mana and Sanbrado print the table number on one line and the title on the next."""
+    pages = [["The results are in the table below.", "",
+              "                                   Table 15.1", "",
+              "                     Demo Mineral Reserve by Category",
+              "      Category      Tonnes (Mt)     Grade (g/t)"]]
+    joined = join_captions(pages)[0]
+    assert joined[2].strip() == "Table 15.1 Demo Mineral Reserve by Category"
+    assert is_caption(joined[2])
+    assert "Category      Tonnes" in joined[3]
+
+
+def test_table_reference_left_alone_by_line_wrapping_is_not_joined():
+    pages = [["Slope parameters are presented for the pit, as shown in", "Table 16.5", "Wona pit has been mined out."]]
+    assert join_captions(pages) == pages
+
+
+def test_certificates_found_before_the_references_are_kept_apart():
+    pages = [["27. CERTIFICATES OF QUALIFIED PERSONS", "I am a Qualified Person for the purposes of the instrument and signed this."],
+             ["28. REFERENCES", "Smith, J. 2001. Geology of the demo belt and its gold deposits, West Africa, volume two."]]
+    out = chunks(pages, {28: S(1, 0, "CERTIFICATES"), 27: S(2, 0, "REFERENCES")})
+    assert [(c.section, c.page) for c in out] == [(28, 1), (27, 2)]
+
+
+def test_table_number_that_ends_a_sentence_is_not_a_caption():
+    assert not is_caption("Table 14-8. In addition the background model was coded with oxidation.")
+    assert not is_caption("Table 1-1. The stream payments are treated as a revenue adjustment.")
+    assert is_caption("Table 14. Mineralized domain composites by sampling type")
+
+
+KUBI = ["Table 1 below summarises the resource at the stated cut-off grade within the Kubi Main Zone area.", "",
+        "                       TONNAGE      GRADE      GOLD",
+        "                          Mt        g/t Au      oz",
+        "      Measured           0.66        5.30    112,000",
+        "      Total              1.32        5.48    233,000",
+        "    Table 1: Identified Mineral Resource (2.0 g/t Au cut-off)", "",
+        "    MATERIAL TYPE      TONNAGE      GRADE      GOLD",
+        "      Oxide              0.04        4.37      5,000",
+        "    Table 2: Mineral Resource Estimates by Material Type", "",
+        "No Mineral Reserves are estimated for the Kubi project because the next phase is detailed design."]
+
+
+def test_captions_printed_below_their_tables_are_lifted_above_them():
+    pages = lift_captions([["14. MINERAL RESOURCES", *KUBI]])
+    out = chunks(pages, {14: S(1, 0, "MINERAL RESOURCES")})
+    tables = {c.table: c.text for c in out if c.kind == "table"}
+    assert "233,000" in tables["1"] and "5,000" not in tables["1"]
+    assert "5,000" in tables["2"] and "No Mineral Reserves" not in tables["2"]
+
+
+def test_reports_with_captions_above_are_not_changed_by_lifting():
+    assert lift_captions([RESERVES]) == [RESERVES]
+
+
+def test_sentence_whose_table_number_lost_its_dash_is_not_a_caption():
+    assert not is_caption("Table 16 4 presents the detailed design parameters for each WRD, including bench")
+    assert is_caption("Table 13-14: 2019 Testwork Master Composite Head Assay")
+    assert is_caption("Table 14: 2019 Testwork Master Composite Head Assay")

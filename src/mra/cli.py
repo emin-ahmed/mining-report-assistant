@@ -7,6 +7,7 @@ import sys
 from .build import build
 from .catalog import DATA, load_reports
 from .download import IncompleteDownload, fetch
+from .quality import problems
 
 
 def cmd_fetch(args) -> int:
@@ -25,18 +26,10 @@ def cmd_build(args) -> int:
     print(f"{'report':26} {'pages':>5} {'sections':>8} {'passages':>8} {'tables':>6} {'lost lines':>10}  to check")
     bad = 0
     for q in results:
-        problems = []
-        if q["pages"] != q["pages_expected"]:
-            problems.append(f"expected {q['pages_expected']} pages")
-        for key, label in (("sections_missing", "missing sections"), ("sections_unconfirmed", "unconfirmed sections"),
-                           ("tables_missing", "missing tables")):
-            if q[key]:
-                problems.append(f"{label}: {q[key]}")
-        if q["lines_lost"]:
-            problems.append("text was lost")
-        bad += bool(problems)
+        found = problems(q)
+        bad += bool(found)
         print(f"{q['report']:26} {q['pages']:5} {q['sections_found']:5}/27 {q['passages']:8} {q['tables']:6} "
-              f"{q['lines_lost']:10}  {'; '.join(problems) or 'ok'}")
+              f"{q['lines_lost']:10}  {'; '.join(found) or 'ok'}")
     return 1 if bad else 0
 
 
