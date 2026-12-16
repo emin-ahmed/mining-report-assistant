@@ -1,4 +1,4 @@
-"""Command line: mra fetch | build | show."""
+"""Command line: mra fetch | build | show | load | search."""
 
 import argparse
 import json
@@ -7,7 +7,9 @@ import sys
 from .build import build
 from .catalog import DATA, load_reports
 from .download import IncompleteDownload, fetch
+from .index import URL, load
 from .quality import problems
+from .retrieve import search
 
 
 def cmd_fetch(args) -> int:
@@ -43,6 +45,31 @@ def cmd_show(args) -> int:
     return 0 if found else 1
 
 
+def cmd_load(args) -> int:
+    """Put every passage in the database. Running it again only adds what changed."""
+    client, model = _database()
+    result = load(client, load_reports(), model, progress=lambda done, total: print(f"\r{done:,} of {total:,} embedded", end="", flush=True))
+    print("\n" + ", ".join(f"{name} {count:,}" for name, count in result.items()))
+    return 0
+
+
+def cmd_search(args) -> int:
+    client, model = _database()
+    hits = search(client, model, args.question, mine=args.mine, country=args.country, all_editions=args.all_editions,
+                  limit=args.limit, only=args.only)
+    for rank, p in enumerate(hits, 1):
+        title = p["text"].strip().splitlines()[0].strip()
+        print(f"{rank}. {p['mine']} ({p['effective_date']}) PDF page {p['page']}, section {p['section']} [{p['kind']}] {title[:90]}")
+    return 0 if hits else 1
+
+
+def _database():
+    from qdrant_client import QdrantClient
+
+    from .embed import Embedder
+    return QdrantClient(URL), Embedder()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="mra")
     commands = parser.add_subparsers(required=True)
@@ -52,6 +79,15 @@ def main() -> int:
     show.add_argument("report")
     show.add_argument("page", type=int)
     show.set_defaults(run=cmd_show)
+    commands.add_parser("load", help="load the passages into the vector database").set_defaults(run=cmd_load)
+    find = commands.add_parser("search", help="find the passages that best match a question")
+    find.add_argument("question")
+    find.add_argument("--mine")
+    find.add_argument("--country")
+    find.add_argument("--all-editions", action="store_true", help="include older reports of the same mine")
+    find.add_argument("--only", choices=["meaning", "keywords"], help="run one half of the search alone")
+    find.add_argument("--limit", type=int, default=8)
+    find.set_defaults(run=cmd_search)
     args = parser.parse_args()
     return args.run(args)
 
