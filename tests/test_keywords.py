@@ -1,4 +1,4 @@
-from mra.keywords import keyword_vector, tokens
+from mra.keywords import keyword_vector, question_vector, tokens
 
 
 def test_a_number_is_one_token_however_it_is_grouped():
@@ -33,3 +33,12 @@ def test_repeated_words_weigh_more_but_less_and_less():
 
 def test_the_same_word_always_gets_the_same_index():
     assert keyword_vector("gold", 10)[0] == keyword_vector("Gold", 10)[0]
+
+
+def test_empty_words_are_left_out_of_a_question():
+    assert question_vector("What is the gold grade?") == question_vector("gold grade")
+    assert question_vector("Quelle est la teneur en or ?") == question_vector("teneur or")
+
+
+def test_a_question_of_only_empty_words_still_searches():
+    assert question_vector("What is it?")[0]

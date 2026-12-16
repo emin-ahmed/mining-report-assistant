@@ -2,7 +2,7 @@
 
 Ask a question about an African mine and get an answer from its public technical report, with the report and page.
 
-**Status:** in development. Reading the reports and loading them into a searchable database works. Measured search quality and written answers are next.
+**Status:** in development. Reading the reports and searching them works, in English and French. Written answers with checked citations are next.
 
 ## Reports
 
@@ -34,7 +34,9 @@ uv run mra build                     # split them into passages and check the re
 uv run mra show essakane-2023 198    # print what was read from one PDF page
 docker compose up -d                 # start the Qdrant database, reachable from this machine only
 uv run mra load                      # load the passages. Running it again adds only what changed
-uv run mra search "proven and probable reserves" --mine Fekola
+uv run mra search "How did Tasiast reserves change between 2019 and 2024?"
+uv run mra search "Quelles sont les réserves de Fekola ?"
+uv run mra eval                      # score the search on the development questions
 uv run pytest
 ```
 

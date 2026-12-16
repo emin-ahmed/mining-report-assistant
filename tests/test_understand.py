@@ -1,0 +1,62 @@
+import pytest
+
+from mra.catalog import load_reports
+from mra.understand import understand
+
+REPORTS = load_reports()
+
+
+def reports_for(question):
+    return understand(question, REPORTS).reports
+
+
+@pytest.mark.parametrize("question, expected", [
+    ("What are the reserves at Tasiast?", ["tasiast-2024"]),
+    ("what are the reserves at TASIAST", ["tasiast-2024"]),
+    ("Quelle est la puissance de la centrale de Loulo ?", ["loulo-gounkoto-2022"]),  # an alias
+    ("Quel est le climat a Seguela ?", ["seguela-2020"]),  # typed without accents
+    ("Compare Fekola and Loulo-Gounkoto", ["fekola-2023", "loulo-gounkoto-2022"]),  # in the order asked
+    ("Does Sabodala-Massawa have a BIOX plant?", ["sabodala-massawa-2025"]),  # not Sabodala and Massawa as well
+    ("What is mined at Sabodala?", ["sabodala-massawa-2025"]),  # the mine that replaced it
+    ("What are the reserves at Syama?", []),
+    ("How is the tailings dam managed?", []),
+])
+def test_mines_are_recognised(question, expected):
+    assert reports_for(question) == expected
+
+
+@pytest.mark.parametrize("question, expected", [
+    ("How did Tasiast reserves change between 2019 and 2024?", ["tasiast-2019", "tasiast-2024"]),
+    ("What were the reserves in the 2019 Tasiast report?", ["tasiast-2019"]),
+    ("How have Tasiast reserves changed since 2019?", ["tasiast-2019", "tasiast-2024"]),
+    ("Comment les réserves de Tasiast ont-elles évolué ?", ["tasiast-2019", "tasiast-2024"]),
+    ("Did both 2022 reports on Asanko state reserves?", ["asanko-2022-02", "asanko-2022-12"]),
+    ("What throughput should Bibiani reach from 2026?", ["bibiani-2023"]),  # a year that is not a report
+    ("Compare the reserves of Tasiast and Essakane", ["tasiast-2024", "essakane-2023"]),  # compares mines, not editions
+    ("What was mined at Sabodala in 2017?", ["sabodala-2017"]),
+])
+def test_editions_are_chosen_from_the_years_in_the_question(question, expected):
+    assert reports_for(question) == expected
+
+
+def test_a_country_is_recognised_only_when_no_mine_is_named():
+    assert understand("Which mines in Ghana are underground?", REPORTS).country == "Ghana"
+    assert understand("Quelles mines de Côte d'Ivoire utilisent le réseau ?", REPORTS).country == "Côte d'Ivoire"
+    assert understand("Which mines in Ivory Coast use the grid?", REPORTS).country == "Côte d'Ivoire"
+    assert understand("What does the government of Ghana own at Wassa?", REPORTS).country is None
+
+
+@pytest.mark.parametrize("question, section", [
+    ("What are the proven and probable reserves at Tasiast?", 15),
+    ("Quelles sont les ressources de Kubi ?", 14),
+    ("What does it cost to mine a tonne?", 21),
+    ("Comment le site est-il alimenté en électricité ?", 18),
+    ("What royalty is paid to the State?", 4),
+    ("Comment traite-t-on les eaux usées de l'usine ?", 20),
+])
+def test_the_topic_points_to_the_section_of_the_standard(question, section):
+    assert section in understand(question, REPORTS).sections
+
+
+def test_a_question_without_a_known_topic_points_nowhere():
+    assert understand("Who wrote the Tasiast report?", REPORTS).sections == []

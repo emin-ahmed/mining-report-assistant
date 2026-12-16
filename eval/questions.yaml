@@ -1,0 +1,628 @@
+# Test questions. Written from the report pages, not with our own search, and before the search was tuned.
+# kind: single (one mine), mines (compares mines), editions (compares reports of one mine), none (the reports do not say).
+# pages: every PDF page that answers the question. any_of: the card must contain one of these to hold the answer.
+# held-back questions are scored once, at the end. Do not tune the search on them.
+- id: kibali-hydro
+  kind: single
+  split: development
+  language: en
+  question: How much hydropower can Kibali generate at peak?
+  answer: 42.8 MW from three hydropower stations
+  evidence:
+  - report: kibali-2025
+    pages: [28, 289, 294]
+    any_of: ['42.8']
+- id: moghrein-staff
+  kind: single
+  split: development
+  language: fr
+  question: Combien de personnes travaillaient à Guelb Moghrein fin 2015 ?
+  answer: 1,082 employees and 355 contractors
+  evidence:
+  - report: guelb-moghrein-2016
+    pages: [25]
+    any_of: ['1,082']
+- id: agbaou-rain
+  kind: single
+  split: held-back
+  language: en
+  question: How much rain falls at Agbaou in a year?
+  answer: 1,196 mm on average
+  evidence:
+  - report: agbaou-2023
+    pages: [10, 31]
+    any_of: ['1,196']
+- id: kurmuk-power
+  kind: single
+  split: held-back
+  language: en
+  question: Where will Kurmuk get its electricity from?
+  answer: The grid, through a 72 km, 132 kV line
+  evidence:
+  - report: kurmuk-2023
+    pages: [12, 19, 24, 32, 74, 89, 90, 114, 115]
+    any_of: [132 kV]
+- id: sadiola-end
+  kind: single
+  split: development
+  language: en
+  question: When will mining stop at Sadiola, and when will the low-grade stockpiles run out?
+  answer: Mining until 2038, stockpiles until 2041
+  evidence:
+  - report: sadiola-2023
+    pages: [21, 90, 94, 100]
+    any_of: ['2041']
+- id: wassa-stream
+  kind: single
+  split: development
+  language: en
+  question: What share of Wassa's gold has to be sold to Royal Gold?
+  answer: 10.5% until 240,000 oz, then 5.5%
+  evidence:
+  - report: wassa-2020
+    pages: [17, 46, 261, 318]
+    any_of: [10.5%]
+- id: tarkwa-royalty
+  kind: single
+  split: development
+  language: en
+  question: What royalty rate did Tarkwa pay to the government in 2021?
+  answer: 4%, from a sliding scale based on the gold price
+  evidence:
+  - report: tarkwa-2021
+    pages: [23]
+    any_of: [royalty rate of 4 %]
+- id: namdini-payback
+  kind: single
+  split: held-back
+  language: en
+  question: How long does it take to pay back the investment at Namdini with the 9.5 Mtpa option?
+  answer: 1.8 years after production starts, after tax
+  evidence:
+  - report: namdini-2018
+    pages: [335, 337, 340, 341]
+    any_of: ['1.8']
+- id: boungou-irr
+  kind: single
+  split: development
+  language: en
+  question: What after-tax rate of return is expected for Boungou?
+  answer: 48%
+  evidence:
+  - report: natougou-2016
+    pages: [43, 393, 395]
+    any_of: ['48']
+- id: sanbrado-aisc
+  kind: single
+  split: development
+  language: en
+  question: What will it cost to produce an ounce at Sanbrado over the whole mine life, all sustaining costs included?
+  answer: US$633/oz
+  evidence:
+  - report: sanbrado-2019
+    pages: [22, 52, 379, 401]
+    any_of: ['633']
+- id: sissingue-power
+  kind: single
+  split: held-back
+  language: fr
+  question: Comment le site de Sissingué est-il alimenté en électricité ?
+  answer: A diesel power station on site, not the national grid
+  evidence:
+  - report: sissingue-2015
+    pages: [36, 276]
+    any_of: [diesel fuelled power station]
+- id: yaoure-recovery
+  kind: single
+  split: development
+  language: en
+  question: What gold recovery is the Yaouré plant designed for?
+  answer: 93%
+  evidence:
+  - report: yaoure-2017
+    pages: [28, 244]
+    any_of: [Design gold recovery]
+- id: lafigue-line
+  kind: single
+  split: development
+  language: en
+  question: What power line has to be built to connect Lafigué?
+  answer: 33 km at 225 kV, from Dabakala
+  evidence:
+  - report: lafigue-2022
+    pages: [37, 46, 96, 120, 523, 544]
+    any_of: [33 km]
+- id: seguela-reserves
+  kind: single
+  split: development
+  language: en
+  question: What are the mineral reserves at Séguéla?
+  answer: None defined in this 2020 report
+  evidence:
+  - report: seguela-2020
+    pages: [179]
+    any_of: [no defined Mineral Reserves]
+- id: prestea-depth
+  kind: single
+  split: held-back
+  language: en
+  question: How deep do the old underground workings at Prestea go?
+  answer: About 1,450 m
+  evidence:
+  - report: prestea-2017
+    pages: [14, 34, 46]
+    any_of: ['1,450 m']
+- id: siou-methods
+  kind: single
+  split: held-back
+  language: en
+  question: Which underground mining methods were chosen for Siou?
+  answer: Long hole, and cut and fill
+  evidence:
+  - report: mana-2017
+    pages: [23, 155, 224]
+    any_of: [cut and fill]
+- id: chirano-backup
+  kind: single
+  split: development
+  language: en
+  question: What happens at Chirano if the grid goes down?
+  answer: 20 diesel standby generators of 1.8 MW
+  evidence:
+  - report: chirano-2021
+    pages: [21, 195]
+    any_of: [1.8MW]
+- id: kubi-toll
+  kind: single
+  split: development
+  language: en
+  question: Who would process the ore from Kubi, and for what fee?
+  answer: A toll plant, for 15% of the recovered gold
+  evidence:
+  - report: kubi-2022
+    pages: [132, 146]
+    any_of: [15%]
+- id: kalana-buffer
+  kind: single
+  split: held-back
+  language: en
+  question: How wide is the safety zone for blasting between the pit and the town at Kalana?
+  answer: 350 m
+  evidence:
+  - report: kalana-2020
+    pages: [56, 66, 283, 284, 313, 350, 355, 399]
+    any_of: [350 m]
+- id: lumwana-peak
+  kind: single
+  split: development
+  language: en
+  question: What is the highest mining rate planned at Lumwana, and when?
+  answer: About 354 Mtpa, in 2039
+  evidence:
+  - report: lumwana-2024
+    pages: [21, 183, 212]
+    any_of: ['354']
+- id: bibiani-rate
+  kind: single
+  split: development
+  language: en
+  question: What throughput should the Bibiani plant reach from 2026?
+  answer: 4.0 Mtpa
+  evidence:
+  - report: bibiani-2023
+    pages: [17, 25]
+    any_of: [4.0Mtpa]
+- id: assafou-payback
+  kind: single
+  split: held-back
+  language: fr
+  question: En combien de temps l'investissement d'Assafou est-il remboursé ?
+  answer: 3.3 years
+  evidence:
+  - report: assafou-2024
+    pages: [75, 637, 684]
+    any_of: ['3.3']
+- id: ity-first-gold
+  kind: single
+  split: development
+  language: en
+  question: When did the new CIL plant at Ity pour its first gold?
+  answer: 18 March 2019
+  evidence:
+  - report: ity-2019
+    pages: [23, 29, 45]
+    any_of: ['March 18, 2019']
+- id: esaase-haul
+  kind: single
+  split: development
+  language: en
+  question: How far is the ore trucked from Esaase to the plant?
+  answer: About 28 km
+  evidence:
+  - report: asanko-2022-12
+    pages: [47, 64, 356, 369, 391]
+    any_of: [28 km]
+- id: tasiast-water
+  kind: single
+  split: held-back
+  language: en
+  question: Where does Tasiast get its water?
+  answer: A bore field in a semi-saline aquifer, 64 km west
+  evidence:
+  - report: tasiast-2024
+    pages: [13, 38, 217]
+    any_of: [64 km]
+- id: tasiast-reserves
+  kind: single
+  split: development
+  language: fr
+  question: Quelles sont les réserves prouvées et probables de Tasiast ?
+  answer: 102,831 kt at 1.42 g/t, 4,705 koz
+  evidence:
+  - report: tasiast-2024
+    pages: [10, 18, 169]
+    any_of: ['102,831']
+- id: essakane-price
+  kind: single
+  split: held-back
+  language: en
+  question: Which gold price are the Essakane reserves based on?
+  answer: US$1,400/oz
+  evidence:
+  - report: essakane-2023
+    pages: [49, 56, 195, 198, 227, 254]
+    any_of: ['1,400/oz']
+- id: fekola-royalty
+  kind: single
+  split: held-back
+  language: en
+  question: What total royalty was used when optimising the pits at Fekola?
+  answer: 8.25% under the 2012 mining code
+  evidence:
+  - report: fekola-2023
+    pages: [42, 212, 219, 251]
+    any_of: [8.25%]
+- id: loulo-power
+  kind: single
+  split: development
+  language: fr
+  question: Quelle est la puissance de la centrale électrique de Loulo ?
+  answer: 72 MW installed, plus 16 MW thermal and 20 MW solar
+  evidence:
+  - report: loulo-gounkoto-2022
+    pages: [63, 370]
+    any_of: [72 MW]
+- id: massawa-biox
+  kind: single
+  split: held-back
+  language: en
+  question: How much refractory ore can the new Sabodala-Massawa sulphide plant treat per year?
+  answer: 1.2 Mt/a
+  evidence:
+  - report: sabodala-massawa-2025
+    pages: [45, 55, 592]
+    any_of: [1.2 Mt/a]
+- id: edikan-rate
+  kind: single
+  split: held-back
+  language: en
+  question: At what rate will Edikan process its ore?
+  answer: About 7 Mtpa
+  evidence:
+  - report: edikan-2021
+    pages: [203, 239]
+    any_of: [7Mtpa]
+- id: bonikro-contract
+  kind: single
+  split: development
+  language: en
+  question: When did Bonikro move from its own fleet to a mining contractor?
+  answer: July 2022
+  evidence:
+  - report: bonikro-2023
+    pages: [15, 78, 97]
+    any_of: [July 2022]
+- id: price-tasiast-essakane
+  kind: mines
+  split: development
+  language: en
+  question: Which mine uses the higher gold price for its reserves, Tasiast or Essakane?
+  answer: Tasiast US$1,600, Essakane US$1,400
+  evidence:
+  - report: tasiast-2024
+    pages: [10, 18, 169]
+    any_of: ['1,600 per ounce']
+  - report: essakane-2023
+    pages: [49, 56, 195, 198, 227, 254]
+    any_of: ['1,400/oz']
+- id: royalty-loulo-kibali
+  kind: mines
+  split: held-back
+  language: en
+  question: Compare the royalties paid at Loulo-Gounkoto and at Kibali.
+  answer: 6% and 5.7%
+  evidence:
+  - report: loulo-gounkoto-2022
+    pages: [19, 25, 33, 59, 246, 248, 250, 251, 265, 271, 375]
+    any_of: [6%]
+  - report: kibali-2025
+    pages: [31, 46, 167, 171, 172, 173, 174, 177, 182, 183, 202, 338, 339]
+    any_of: [5.7%]
+- id: payback-sanbrado-seguela
+  kind: mines
+  split: held-back
+  language: en
+  question: Which project pays back faster, Sanbrado or Séguéla?
+  answer: Sanbrado 14 months after tax, Séguéla 1.2 years
+  evidence:
+  - report: sanbrado-2019
+    pages: [22, 53, 398, 403]
+    any_of: [14 month]
+  - report: seguela-2020
+    pages: [35, 298, 299, 307, 309]
+    any_of: ['1.2']
+- id: solar-tasiast-essakane
+  kind: mines
+  split: development
+  language: en
+  question: How big are the solar plants at Tasiast and Essakane?
+  answer: 34 MW and 15 MW
+  evidence:
+  - report: tasiast-2024
+    pages: [9, 217]
+    any_of: [34 MW]
+  - report: essakane-2023
+    pages: [80]
+    any_of: [15 MW]
+- id: rain-sissingue-yaoure
+  kind: mines
+  split: development
+  language: fr
+  question: Pleut-il davantage à Sissingué ou à Yaouré ?
+  answer: Yaouré 1,273 mm, Sissingué 1,160 mm a year
+  evidence:
+  - report: sissingue-2015
+    pages: [63, 64]
+    any_of: ['1,160']
+  - report: yaoure-2017
+    pages: [48, 257]
+    any_of: ['1,273']
+- id: plant-kurmuk-sadiola
+  kind: mines
+  split: development
+  language: en
+  question: Compare the size of the processing plants at Kurmuk and Sadiola.
+  answer: Kurmuk 4.4 Mt/a. Sadiola 5 Mt/a, rising to an average of 8.5 Mt/a from 2026
+  evidence:
+  - report: kurmuk-2023
+    pages: [15, 17, 23, 28, 70, 78, 110, 112]
+    any_of: [4.4 Mt/a]
+  - report: sadiola-2023
+    pages: [13, 22, 37, 100, 102, 137, 151]
+    any_of: [5 Mt/a]
+- id: reserves-fekola-loulo
+  kind: mines
+  split: development
+  language: en
+  question: Which has more gold in reserves, Fekola or Loulo-Gounkoto?
+  answer: Loulo-Gounkoto 8.3 Moz, Fekola 3.39 Moz, both on a 100% basis
+  evidence:
+  - report: fekola-2023
+    pages: [43, 253]
+    any_of: ['3,390']
+  - report: loulo-gounkoto-2022
+    pages: [27, 261, 262, 302, 303, 308]
+    any_of: [8.3 Moz, '67 ']
+- id: strip-agbaou-lumwana
+  kind: mines
+  split: held-back
+  language: en
+  question: How does the strip ratio at Agbaou compare with Lumwana?
+  answer: 11.2 and 4.7
+  evidence:
+  - report: agbaou-2023
+    pages: [19, 59, 83, 87]
+    any_of: ['11.2']
+  - report: lumwana-2024
+    pages: [23, 212]
+    any_of: ['4.7']
+- id: methods-prestea-chirano
+  kind: mines
+  split: held-back
+  language: en
+  question: How do the underground mining methods at Prestea and Chirano differ?
+  answer: Mechanised shrinkage with Alimak raise climbers; sublevel caving and open stoping
+  evidence:
+  - report: prestea-2017
+    pages: [16, 17, 22, 157, 158, 188, 190]
+    any_of: [shrinkage]
+  - report: chirano-2021
+    pages: [20, 166, 167, 242]
+    any_of: [sub level, sub-level]
+- id: closure-tasiast-essakane
+  kind: mines
+  split: development
+  language: en
+  question: How much will it cost to close Tasiast, and how much to close Essakane?
+  answer: US$64 million and US$104.3 million
+  evidence:
+  - report: tasiast-2024
+    pages: [19, 222]
+    any_of: [64 million]
+  - report: essakane-2023
+    pages: [54, 231, 243, 255]
+    any_of: ['104.3']
+- id: ed-tasiast-reserves
+  kind: editions
+  split: development
+  language: en
+  question: How did Tasiast reserves change between 2019 and 2024?
+  answer: '2019 report: 120,838 kt at 1.9 g/t, 7,207 koz. 2024 report: 102,831 kt at 1.42 g/t, 4,705 koz'
+  evidence:
+  - report: tasiast-2019
+    pages: [15, 135]
+    any_of: ['7,207']
+  - report: tasiast-2024
+    pages: [10, 18, 169]
+    any_of: ['102,831']
+- id: ed-tasiast-price
+  kind: editions
+  split: held-back
+  language: en
+  question: Did the gold price behind the Tasiast reserves go up between the 2019 and 2024 reports?
+  answer: US$1,200 to US$1,600
+  evidence:
+  - report: tasiast-2019
+    pages: [15, 135]
+    any_of: [1200/oz, '1,200/oz']
+  - report: tasiast-2024
+    pages: [10, 18, 169]
+    any_of: ['1,600 per ounce']
+- id: ed-essakane-reserves
+  kind: editions
+  split: development
+  language: en
+  question: Compare Essakane's total mineral reserves in the 2019 and 2023 reports.
+  answer: 129,299 kt, 3,985 koz; 65,529 kt, 2,348 koz
+  evidence:
+  - report: essakane-2019
+    pages: [14, 295, 302, 304]
+    any_of: ['129,299']
+  - report: essakane-2023
+    pages: [49, 198]
+    any_of: ['65,529']
+- id: ed-tasiast-closure
+  kind: editions
+  split: held-back
+  language: fr
+  question: Comment le coût de fermeture de Tasiast a-t-il évolué entre 2019 et 2024 ?
+  answer: US$45.4 million to about US$64 million
+  evidence:
+  - report: tasiast-2019
+    pages: [11, 190, 204]
+    any_of: ['45.4']
+  - report: tasiast-2024
+    pages: [19, 222]
+    any_of: [64 million]
+- id: ed-bibiani-reserves
+  kind: editions
+  split: held-back
+  language: en
+  question: What happened to Bibiani's reserves between 2022 and 2023?
+  answer: 28.409 Mt, 1.950 Moz to 27.42 Mt, 1.95 Moz
+  evidence:
+  - report: bibiani-2022
+    pages: [15, 119, 129]
+    any_of: ['28.409']
+  - report: bibiani-2023
+    pages: [24, 175]
+    any_of: ['27.42']
+- id: ed-massawa-price
+  kind: editions
+  split: development
+  language: en
+  question: Which gold price was used for the Sabodala-Massawa reserves in 2021, and which in 2025?
+  answer: US$1,300 and US$1,900
+  evidence:
+  - report: sabodala-massawa-2021
+    pages: [41, 43, 52, 361, 390, 391, 520, 528]
+    any_of: [USD 1300/oz]
+  - report: sabodala-massawa-2025
+    pages: [52, 62, 496, 527, 528, 532, 671]
+    any_of: [USD 1900]
+- id: ed-massawa-reserves
+  kind: editions
+  split: development
+  language: en
+  question: How much gold was in Sabodala-Massawa's reserves in 2021 compared with 2025?
+  answer: 4,440 koz and 2,768 koz
+  evidence:
+  - report: sabodala-massawa-2021
+    pages: [41, 387, 389, 390, 429]
+    any_of: [4 440]
+  - report: sabodala-massawa-2025
+    pages: [52, 528, 532, 574, 576]
+    any_of: [2 768]
+- id: ed-asanko-reserves
+  kind: editions
+  split: development
+  language: en
+  question: Did both 2022 reports on Asanko state mineral reserves?
+  answer: No. The February 2022 report declares none, because recovery at Esaase was uncertain. The December 2022 report does
+  evidence:
+  - report: asanko-2022-02
+    pages: [34, 42, 371]
+    any_of: [not in a position to declare, insufficient, Not applicable]
+  - report: asanko-2022-12
+    pages: [44, 313]
+    any_of: [Summary of the Mineral Reserves]
+- id: no-salary
+  kind: none
+  split: development
+  language: en
+  question: What is the CEO's salary at Fekola?
+  answer: Not in the reports
+  evidence: []
+- id: no-gold-today
+  kind: none
+  split: held-back
+  language: en
+  question: What is the gold price today?
+  answer: Not in the reports. They only state assumed prices
+  evidence: []
+- id: no-syama
+  kind: none
+  split: development
+  language: en
+  question: What are the mineral reserves at Syama?
+  answer: No report on this mine
+  evidence: []
+- id: no-ahafo
+  kind: none
+  split: development
+  language: en
+  question: What is the all-in sustaining cost at Ahafo?
+  answer: No report on this mine
+  evidence: []
+- id: no-tasiast-2025
+  kind: none
+  split: held-back
+  language: en
+  question: How much gold did Tasiast actually produce in 2025?
+  answer: Not in the reports. The newest is dated December 2024 and only has forecasts
+  evidence: []
+- id: no-lumwana-accidents
+  kind: none
+  split: held-back
+  language: en
+  question: How many fatal accidents were there at Lumwana in 2023?
+  answer: Not in the reports
+  evidence: []
+- id: no-kibali-tyres
+  kind: none
+  split: development
+  language: en
+  question: Which brand of tyres do the haul trucks at Kibali use?
+  answer: Not in the reports
+  evidence: []
+- id: no-ity-women
+  kind: none
+  split: development
+  language: fr
+  question: Combien de femmes travaillent à la mine d'Ity ?
+  answer: Not in the report, which only mentions a 1% increase in 2018
+  evidence: []
+- id: no-tasiast-reline
+  kind: none
+  split: development
+  language: en
+  question: When is the next SAG mill reline planned at Tasiast?
+  answer: Not in the reports
+  evidence: []
+- id: no-obuasi
+  kind: none
+  split: held-back
+  language: en
+  question: What is the gold recovery at the Obuasi plant?
+  answer: No report on this mine, although others mention it
+  evidence: []

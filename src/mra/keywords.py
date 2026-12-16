@@ -40,6 +40,14 @@ def keyword_vector(text: str, average_length: float) -> tuple[list[int], list[fl
 
 
 def question_vector(text: str) -> tuple[list[int], list[float]]:
-    """A question counts each word once."""
-    indices = sorted({zlib.crc32(word.encode()) for word in tokens(text)})
+    """A question counts each word once, and leaves out words such as "what" and "the" that match any card."""
+    words = set(tokens(text))
+    indices = sorted({zlib.crc32(word.encode()) for word in words - EMPTY or words})
     return indices, [1.0] * len(indices)
+
+
+EMPTY = set(tokens("""
+    what which who when where how does do did is are was were the a an of at in on for to from and or much many long far
+    it its their this that be will would has have had with by per between into if s
+    le la les l un une des de du d et est sont a ont en au aux pour par dans sur quel quelle quels quelles comment
+    combien que qui il elle se on ou y t entre"""))

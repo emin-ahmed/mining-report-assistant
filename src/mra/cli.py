@@ -1,4 +1,4 @@
-"""Command line: mra fetch | build | show | load | search."""
+"""Command line: mra fetch | build | show | load | search | eval."""
 
 import argparse
 import json
@@ -7,9 +7,10 @@ import sys
 from .build import build
 from .catalog import DATA, load_reports
 from .download import IncompleteDownload, fetch
+from .evaluate import load_questions, summary, where_found
 from .index import URL, load
 from .quality import problems
-from .retrieve import search
+from .retrieve import find_cards
 
 
 def cmd_fetch(args) -> int:
@@ -55,12 +56,27 @@ def cmd_load(args) -> int:
 
 def cmd_search(args) -> int:
     client, model = _database()
-    hits = search(client, model, args.question, mine=args.mine, country=args.country, all_editions=args.all_editions,
-                  limit=args.limit, only=args.only)
+    hits = find_cards(client, model, args.question, load_reports(), mine=args.mine, country=args.country,
+                      all_editions=args.all_editions, limit=args.limit, only=args.only)
     for rank, p in enumerate(hits, 1):
         title = p["text"].strip().splitlines()[0].strip()
         print(f"{rank}. {p['mine']} ({p['effective_date']}) PDF page {p['page']}, section {p['section']} [{p['kind']}] {title[:90]}")
     return 0 if hits else 1
+
+
+def cmd_eval(args) -> int:
+    """Score the search on the questions in eval/questions.yaml."""
+    client, model = _database()
+    reports = load_reports()
+    found = [(q, where_found(q, find_cards(client, model, q["question"], reports, only=args.only)))
+             for q in load_questions("held-back" if args.held_back else "development") if q["evidence"]]
+    for question, ranks in found:
+        if None in ranks["card"]:
+            print(f"missed  {question['id']}: {question['question']}")
+    print(f"{'in the top 8':14} {'questions':>9} {'right page':>10} {'right card':>10}")
+    for group, row in summary(found).items():
+        print(f"{group:14} {row['questions']:9} {row['page']:10} {row['card']:10}")
+    return 0
 
 
 def _database():
@@ -88,6 +104,10 @@ def main() -> int:
     find.add_argument("--only", choices=["meaning", "keywords"], help="run one half of the search alone")
     find.add_argument("--limit", type=int, default=8)
     find.set_defaults(run=cmd_search)
+    score = commands.add_parser("eval", help="score the search on the test questions")
+    score.add_argument("--held-back", action="store_true", help="use the questions kept for the final score")
+    score.add_argument("--only", choices=["meaning", "keywords"], help="score one half of the search alone")
+    score.set_defaults(run=cmd_eval)
     args = parser.parse_args()
     return args.run(args)
 

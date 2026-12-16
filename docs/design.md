@@ -13,7 +13,7 @@ PDFs -> pages -> sections 1-27 -> passages (tables kept whole, with their notes)
                                      |
               Qdrant: meaning vector + keyword vector + labels (mine, date, edition, section, page)
                                      |
-question -> mine, edition, section -> filtered hybrid search -> re-rank -> best passages
+question -> mine, edition, section -> filtered hybrid search -> a share for each report -> best 8
                                      |
      open-weight model writes claims, each with a passage ID and an exact quote
                                      |
@@ -35,29 +35,42 @@ question -> mine, edition, section -> filtered hybrid search -> re-rank -> best 
 | `BAAI/bge-m3` for meaning | Open (MIT), runs on a 6 GB graphics card, reads French and English, accepts long tables | A hosted embedding service, which costs money and sends text elsewhere |
 | Our own keyword vectors | `3,767`, `3 767` and `3767` must be one word, and general tools split them | A ready-made BM25 library |
 | Each card states its mine, country, date and section before it is embedded | A reserves table rarely names its own mine, and most reports have a similar one | Embedding the bare table |
+| Plain rules read the mines, years and topic from the question | Exact, instant, easy to test, and a mistake can be explained | Asking a language model, which is slower and can guess |
+| Reports in a comparison share the 8 places equally | Otherwise one mine takes most of the places | One ranking for all |
+| The expected section gets an extra ranking, and so do its tables for reserves and resources | The standard fixes the sections and requires these figures in tables | A strict section filter, or no use of the structure |
+| No re-ranking model for now | The target was passed without one, and it is another 2.3 GB model | `BAAI/bge-reranker-v2-m3`, to be tried if the final score is too low |
 | A card's id is computed from its report and page | Loading twice replaces cards instead of adding copies | Random ids |
 | The newest report of a mine is the default | Older figures are out of date, and look just as convincing | Mixing editions |
 | Compare our tables with each report's own list of tables | It is evidence we did not produce ourselves. It exposed 17 tables hidden by a broken font. | Counting only what we found |
 | Mark raised digits as `^` | `14.47` with footnote 4 otherwise reads `14.474` | Plain text alone |
 | Citations checked by code | A model can invent a quote, and code can detect it | Trusting the model |
 
-## First search trial
+## Measured search quality
 
-A quick check before the real test set exists, on the newest report of each of 31 mines, with the mine filter on. These
-are rough automatic checks, not the project's measured score.
+60 questions in `eval/questions.yaml`, covering 31 mines and 36 reports, written from the PDF pages and not with our own search.
+10 have no answer in the reports. The split was drawn at random before the search was tuned: 36 for development and
+24 held back for one final score. Four questions already used while building went to development. A question passes only if the top 8 cards include one that holds the answer, for every
+report it needs.
 
-| Question | Success means | Meaning | Keywords | Both |
-|---|---|---|---|---|
-| What are the proven and probable mineral reserves at [mine]? | Current reserves table, or the page saying there are none, in the top 8 | 17 | 31 | 29 |
-| The same in French | Same | 21 | 23 | 24 |
-| Where does the site get its electricity? | First card is about power supply | 22 | 8 | 18 |
-| The same in French | Same | 21 | 4 | 17 |
+Development questions with an answer: 30.
 
-Keywords win when the question uses the report's own words. Meaning wins when it does not. Merging is the safest of the
-three, but not the best on every question, so a re-ranker and better question handling come next.
+| Change, each added to the one before | Right page | Right card |
+|---|---|---|
+| Meaning and keywords merged, no filters | 21 | 19 |
+| Recognise mines and years | 22 | 20 |
+| Equal share for each report | 24 | 22 |
+| Leave out empty words such as "what" and "the" | 24 | 23 |
+| Prefer the sections that cover the topic | 27 | 26 |
+| Prefer tables for reserves and resources | 30 | 30 |
 
-Loading all 24,893 cards took 11 minutes on an RTX 3050. A second load added none and took 20 seconds. The approximate
-search returned 99.8% of the cards that an exact search returns.
+Tried and dropped: removing the mine's name from the question, 22 to 21. With all changes, meaning alone finds 26 right
+cards, keywords alone 24.
+
+**Read the 30 out of 30 with care.** The rules were improved on these same questions, and one person wrote both. The
+held-back score is the one that counts. As an independent check, the current reserves table, or the page saying there is none,
+is now in the top 8 for all 31 mines, in English and in French. Before, it was 29 and 24.
+
+Loading all 24,893 cards took 11 minutes on an RTX 3050. A second load added none. A search takes about 0.1 second.
 
 ## Out of scope for the first version
 
@@ -71,6 +84,7 @@ Reading maps and charts, agents, and online hosting.
 - Figures are kept as printed, including the companies' own typing errors. Known ones are noted in `reports.yaml`.
 - Two figures separated by a single space, such as `100 200`, are read as one number by the keyword search, because some reports write thousands that way.
 - Some reports write thousands with a space (`3 767`), others with a comma (`3,767`). The text is kept as printed. Keyword search treats both as the same number, and the number checks must do so too.
-- A report can hold old figures beside current ones. Ity's 2019 report has a table of "prior" 2018 reserves, and it ranks first for the reserves question.
+- A report can hold old figures beside current ones. Ity's 2019 report has a table of "prior" 2018 reserves. The current table now ranks first, but the old one is still among the results.
 - Reference lists (section 27) contain French titles, so they attract French questions.
-- Years in a question are not yet understood. Comparing two editions needs the `--all-editions` option.
+- The topic list is written by hand in English and French. A question with unusual words gets no section preference.
+- A mine that is not in the collection is not noticed by the search. The answer step must say so.

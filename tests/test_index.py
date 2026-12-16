@@ -6,7 +6,7 @@ qdrant_client = pytest.importorskip("qdrant_client")
 
 from mra.catalog import Report
 from mra.index import COLLECTION, context, load
-from mra.retrieve import search
+from mra.retrieve import find_cards, search
 
 
 def R(id, mine, date, **more):
@@ -98,3 +98,26 @@ def test_exact_number_is_found_through_the_keyword_half(setup):
     client, model, folder, _ = setup
     load(client, REPORTS, model, folder)
     assert search(client, model, "3767", all_editions=True)[0]["report"] == "demo-2019"
+
+
+def test_a_comparison_gives_each_report_its_share(setup):
+    client, model, folder, write = setup
+    write([P("demo-2024", n, "gold reserves gold") for n in range(1, 9)] + [P("else-2020", 1, "Something about gold")])
+    load(client, REPORTS, model, folder)
+    hits = find_cards(client, model, "Compare the gold reserves of Demo and Else", REPORTS, limit=4)
+    assert [h["report"] for h in hits] == ["demo-2024", "else-2020", "demo-2024", "demo-2024"]
+
+
+def test_years_in_the_question_choose_the_editions(setup):
+    client, model, folder, _ = setup
+    load(client, REPORTS, model, folder)
+    hits = find_cards(client, model, "How did gold reserves at Demo change between 2019 and 2024?", REPORTS)
+    assert {h["report"] for h in hits} == {"demo-2019", "demo-2024"}
+
+
+def test_the_expected_section_is_preferred_but_others_stay_possible(setup):
+    client, model, folder, write = setup
+    write([P("demo-2024", 1, "gold reserves reserves", section=6), P("demo-2024", 2, "gold reserves", section=15, table="15.1")])
+    load(client, REPORTS, model, folder)
+    hits = find_cards(client, model, "What are the gold reserves at Demo?", REPORTS)
+    assert [h["section"] for h in hits] == [15, 6]
