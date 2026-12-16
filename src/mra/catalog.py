@@ -1,0 +1,33 @@
+"""The list of reports, read from reports.yaml."""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "data"
+
+
+@dataclass(frozen=True)
+class Report:
+    id: str
+    mine: str
+    country: str
+    operator: str
+    effective_date: str
+    ownership: str
+    url: str
+    pages: int
+    sha256: str
+    aliases: tuple[str, ...] = ()
+
+    @property
+    def pdf(self) -> Path:
+        return DATA / "pdf" / f"{self.id}.pdf"
+
+
+def load_reports(path: Path = ROOT / "reports.yaml") -> list[Report]:
+    rows = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return [Report(**{**r, "effective_date": str(r["effective_date"]), "aliases": tuple(r.get("aliases", []))})
+            for r in rows]

@@ -1,0 +1,50 @@
+# Public technical reports (Canadian standard NI 43-101). The PDFs belong to the companies and are not stored here.
+# The sha256 value pins the exact file each result was checked against.
+- id: essakane-2023
+  mine: Essakane
+  country: Burkina Faso
+  operator: IAMGOLD
+  effective_date: 2023-09-30
+  ownership: IAMGOLD 90%, Government of Burkina Faso 10%
+  url: https://minedocs.com/26/Essakane-TR-09302023.pdf
+  pages: 262
+  sha256: 688fe3811ef3bbb2c6e3b94fe38bad796170a440e8b1db71b55b38fc4e250f2f
+- id: fekola-2023
+  mine: Fekola
+  country: Mali
+  operator: B2Gold
+  effective_date: 2023-12-31
+  ownership: B2Gold 80% of Fekola and Cardinal, 90% of Anaconda and Dandoko; State of Mali holds the rest
+  aliases: [Fekola Complex]
+  url: https://s204.q4cdn.com/324791784/files/doc_downloads/2025/10/22/Fekola-Technical_Report-December-31-2023.pdf
+  pages: 360
+  sha256: 8bb0c70ffade024ca3c1861aca1d9d14b14e222dfbe93d567e8084b79e1f9408
+- id: loulo-gounkoto-2022
+  mine: Loulo-Gounkoto
+  country: Mali
+  operator: Barrick
+  effective_date: 2022-12-31
+  ownership: Barrick 80%
+  aliases: [Loulo, Gounkoto]
+  url: https://minedocs.com/24/loulo-gounkoto-tr-12312022.pdf
+  pages: 429
+  sha256: 9b6576c159a0375c81e92d9b1fd51cafc059f5c76a213bf6e12a4c545db57c87
+- id: sabodala-massawa-2025
+  mine: Sabodala-Massawa
+  country: Senegal
+  operator: Endeavour Mining
+  effective_date: 2025-12-31
+  ownership: Endeavour 90%, Republic of Senegal 10%
+  aliases: [Sabodala, Massawa]
+  url: https://edv-14806-s3.s3.eu-west-2.amazonaws.com/files/4517/7504/1492/EDV_-_2026_Sabodala-Massawa_Technical_Report.pdf
+  pages: 807
+  sha256: 8504ef1a7862445038cdc450e00b0ab3fd8a25b3802182bd223d04ef418b1bb6
+- id: tasiast-2024
+  mine: Tasiast
+  country: Mauritania
+  operator: Kinross
+  effective_date: 2024-12-31
+  ownership: Kinross 100%
+  url: https://s204.q4cdn.com/896213035/files/doc_downloads/technical_reports/2019/Kinross-Tasiast-NI-43-101-Technical-Report-Oct-2019-FINAL.pdf
+  pages: 255
+  sha256: 346bdd6ab2000c6f4d047f30df9dcb654ab4665b817058e0e93ecdb6cd598571
