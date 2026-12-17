@@ -57,7 +57,7 @@
   split: development
   language: en
   question: What share of Wassa's gold has to be sold to Royal Gold?
-  answer: 10.5% until 240,000 oz, then 5.5%
+  answer: 10.5% at 20% of the gold price until 240,000 oz are delivered, then 5.5% at 30% of the gold price
   evidence:
   - report: wassa-2020
     pages: [17, 46, 261, 318]
@@ -276,8 +276,8 @@
   kind: single
   split: held-back
   language: en
-  question: What total royalty was used when optimising the pits at Fekola?
-  answer: 8.25% at the Fekola and Cardinal pits (2012 mining code), 15.35% assumed for Anaconda and Dandoko (2023 code)
+  question: What rate of royalties and taxes was used when optimising the pits at Fekola?
+  answer: 8.25% at the Fekola and Cardinal pits (2012 mining code), 15.35% assumed for Anaconda and Dandoko (2023 code), which also covers revenue-based taxes and mining funds
   evidence:
   - report: fekola-2023
     pages: [42, 212, 219, 251]
