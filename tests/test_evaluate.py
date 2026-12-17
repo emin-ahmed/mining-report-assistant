@@ -1,4 +1,7 @@
-from mra.evaluate import load_questions, summary, where_found
+import pytest
+
+from mra.answer import Answer
+from mra.evaluate import grade, load_questions, summary, where_found
 
 QUESTION = {"id": "q", "kind": "mines", "split": "development", "language": "en", "question": "?", "evidence": [
     {"report": "a-2024", "pages": [10, 18], "any_of": ["102,831"]},
@@ -30,3 +33,41 @@ def test_the_question_file_is_complete():
     assert len(questions) == 60 == len({q["id"] for q in questions})
     assert sum(q["split"] == "held-back" for q in questions) == 24
     assert all(bool(q["evidence"]) == (q["kind"] != "none") for q in questions)
+
+
+def A(*claims, status="answered"):
+    cards = [{"text": text, "card": {"report": report, "mine": report.split("-")[0].title()}} for text, report in claims]
+    return Answer("q", status, claims=cards)
+
+
+ASKED = {"kind": "mines", "language": "en", "evidence": [
+    {"report": "demo-2024", "says": ["4,705", "koz"]}, {"report": "else-2020", "says": ["3.39|3,390"]}]}
+
+
+def test_a_right_answer_says_every_expected_thing_from_the_right_report():
+    assert grade(ASKED, A(("Demo has 4 705 koz", "demo-2024"), ("Else has 3,390 koz", "else-2020"))) == "right"
+
+
+@pytest.mark.parametrize("claims", [
+    [("Demo has 4,705 koz", "demo-2024")],  # one side missing
+    [("Demo has 4,705 koz", "demo-2019"), ("Else has 3,390 koz", "else-2020")],  # right figure, wrong report
+    [("Demo has 14,705 koz", "demo-2024"), ("Else has 3,390 koz", "else-2020")],  # a longer number
+])
+def test_a_wrong_or_partial_answer_is_not_right(claims):
+    assert grade(ASKED, A(*claims)) == "incomplete"
+
+
+def test_another_mine_is_a_grade_of_its_own():
+    answer = A(("Demo has 4,705 koz", "demo-2024"), ("Else has 3,390 koz", "else-2020"), ("Third has 5 koz", "third-2020"))
+    assert grade(ASKED, answer) == "wrong mine"
+
+
+def test_saying_nothing_is_right_only_when_there_is_nothing():
+    assert grade(ASKED, A(status="not found")) == "no answer"
+    nothing = {"kind": "none", "language": "en", "evidence": []}
+    assert grade(nothing, A(status="not found")) == "right"
+    assert grade(nothing, A(("Demo has 4,705 koz", "demo-2024"))) == "should have refused"
+
+
+def test_every_test_question_has_what_the_answer_must_say():
+    assert all(e["says"] for q in load_questions() for e in q["evidence"])

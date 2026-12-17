@@ -1,8 +1,13 @@
-"""Score the search against questions whose answers were checked in the PDFs."""
+"""Score the search and the written answers against questions whose answers were checked in the PDFs."""
+
+import re
 
 import yaml
 
+from .answer import Answer
 from .catalog import ROOT
+from .understand import flat
+from .verify import numbers
 
 TOP = 8  # cards handed to the model that writes the answer
 
@@ -38,3 +43,27 @@ def summary(found: list[tuple[dict, dict]], top: int = TOP) -> dict[str, dict[st
             for measure in ("page", "card"):
                 row[measure] += all(rank is not None and rank <= top for rank in ranks[measure])
     return result
+
+
+def _says(expected: str, text: str) -> bool:
+    """Is one of the accepted forms in the text? A figure is compared as a number, so that 4,705 is not found in 14,705."""
+    return any(numbers(form) <= numbers(text) if form[0].isdigit() else form in flat(text) for form in expected.split("|"))
+
+
+def _mine(report_id: str) -> str:
+    return re.sub(r"-\d{4}(-\d\d)?$", "", report_id)
+
+
+def grade(question: dict, answer: Answer) -> str:
+    """"right", or what is wrong. The worst mistakes are an answer about the wrong mine, and an answer that no report gives."""
+    if not question["evidence"]:
+        return "should have refused" if answer.claims else "right"
+    if not answer.claims:
+        return "no answer"
+    if {_mine(c["card"]["report"]) for c in answer.claims} - {_mine(e["report"]) for e in question["evidence"]}:
+        return "wrong mine"
+    for evidence in question["evidence"]:
+        said = " ; ".join(c["text"] for c in answer.claims if c["card"]["report"] == evidence["report"])
+        if not all(_says(expected, said) for expected in evidence["says"]):
+            return "incomplete"
+    return "right"

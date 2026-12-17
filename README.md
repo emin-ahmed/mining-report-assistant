@@ -2,7 +2,7 @@
 
 Ask a question about an African mine and get an answer from its public technical report, with the report and page.
 
-**Status:** in development. Reading the reports and searching them works, in English and French. Written answers with checked citations are next.
+**Status:** in development. Reading, searching and answering with checked citations work, in English and French. The choice of language model and the final score are next.
 
 ## Reports
 
@@ -36,8 +36,12 @@ docker compose up -d                 # start the Qdrant database, reachable from
 uv run mra load                      # load the passages. Running it again adds only what changed
 uv run mra search "How did Tasiast reserves change between 2019 and 2024?"
 uv run mra search "Quelles sont les réserves de Fekola ?"
+uv run mra ask "What are the reserves at Tasiast?"   # needs an OpenRouter key, see below
 uv run mra eval                      # score the search on the development questions
+uv run mra eval-answers              # write and grade an answer to each of them. Costs a few cents
 uv run pytest
 ```
+
+`mra ask` sends the question and the 8 passages found to an open-weight model through [OpenRouter](https://openrouter.ai). Put `OPENROUTER_API_KEY=your-key` in a file named `.env`, which git ignores. Everything else runs on your machine.
 
 The design and its reasons are in [docs/design.md](docs/design.md).

@@ -1,0 +1,127 @@
+from decimal import Decimal as D
+
+import pytest
+
+from mra.catalog import Report
+from mra.verify import numbers, problems
+
+RESERVES = """Table 15-1:    Mineral Reserves statement for Tasiast, December 31, 2024
+                         Tonnes     Grade    Gold
+                          (kt)      (g/t)    (koz)
+Proven                   40,391      0.97    1,254
+Probable                 62,440      1.72    3,451
+Proven and Probable     102,831     1.42^1   4,705
+Notes: gold price of US$1,600/oz."""
+
+
+def R(id, mine, date, **more):
+    return Report(id, mine, "Mali", "Operator", date, "100%", "https://example.com/x.pdf", 1, "0" * 64, **more)
+
+
+REPORTS = [R("tasiast-2024", "Tasiast", "2024-12-31"), R("fekola-2023", "Fekola", "2023-12-31", aliases=("Cardinal",)),
+           R("new-2025", "Sabodala-Massawa", "2025-01-01", aliases=("Sabodala",)),
+           R("sabodala-2017", "Sabodala", "2017-06-30", superseded_by="Sabodala-Massawa")]
+
+
+def card(text=RESERVES, section=15, report="tasiast-2024", kind="table"):
+    r = next(r for r in REPORTS if r.id == report)
+    return {"text": text, "section": section, "report": r.id, "mine": r.mine, "effective_date": r.effective_date,
+            "superseded_by": r.superseded_by, "kind": kind}
+
+
+def check(claim, /, *quotes, **more):
+    return problems({"text": claim, "quotes": list(quotes)}, card(**more), REPORTS)
+
+
+TOTAL = "Proven and Probable 102,831 1.42 4,705"
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("102,831 kt at 1.42 g/t", {D(102831), D("1.42")}),
+    ("102 831 kt à 1,42 g/t", {D(102831), D("1.42")}),  # French
+    ("US$1,600/oz", {D(1600)}),
+    ("1.950 Moz", {D("1.95")}),
+    ("14.47^4 Mt", {D("14.47")}),  # 4 is a footnote
+    ("a P80 of 75 microns", {D(75)}),  # P80 is a name
+    ("0,635 g/t", {D("0.635")}),
+    ("120,838 (000's) tonnes", {D(120838)}),  # the unit, not a figure
+    ("no figure", set()),
+])
+def test_numbers_are_read_however_they_are_written(text, expected):
+    assert numbers(text) == expected
+
+
+def test_a_claim_copied_from_the_card_passes():
+    assert check("Proven and probable reserves are 102,831 kt at 1.42 g/t for 4,705 koz.", TOTAL) == []
+
+
+def test_layout_spaces_line_breaks_and_quote_marks_do_not_matter():
+    assert check("The mine is wholly-owned.", "the company’s wholly-owned  mine", kind="prose",
+                 text="It is the company's wholly-\nowned\n mine today.") == []
+
+
+def test_an_invented_quote_is_rejected():
+    assert "quote" in check("Reserves are 5,000 koz.", "Proven and Probable 110,000 1.42 5,000")[0]
+
+
+def test_a_number_that_is_not_in_the_quote_is_rejected():
+    found = check("Reserves are 4,750 koz.", TOTAL)
+    assert len(found) == 1 and "4,750" in found[0]
+
+
+def test_a_number_from_another_row_is_rejected():
+    assert check("Probable reserves are 4,705 koz.", "Probable 62,440 1.72 3,451")
+
+
+def test_a_converted_number_is_rejected():
+    assert check("Reserves are 4.705 Moz.", TOTAL)
+
+
+def test_a_quote_may_not_cut_a_number():
+    assert check("Reserves are 705 koz.", "Proven and Probable 102,831 1.42 4,70")
+    assert check("Reserves are 831 kt.", "831 1.42 4,705")
+
+
+def test_a_quote_needs_words_not_only_figures():
+    assert check("Reserves are 4,705 koz.", "4,705")
+
+
+def test_a_claim_needs_a_quote():
+    assert check("Reserves are large.")
+    assert check("Reserves are large.", "  ")
+
+
+def test_several_quotes_support_one_claim():
+    assert check("Reserves are 4,705 koz at a gold price of US$1,600/oz.", TOTAL, "gold price of US$1,600/oz") == []
+
+
+def test_the_date_of_the_report_needs_no_quote():
+    assert check("At 31 December 2024, reserves were 4,705 koz.", TOTAL) == []
+    assert check("Au 31 décembre 2024, les réserves étaient de 4 705 koz.", TOTAL) == []
+    assert check("In 2023, reserves were 4,705 koz.", TOTAL)
+
+
+def test_a_date_that_is_not_in_the_quote_is_named_as_it_is_written():
+    assert "2018" in check("At 31 December 2018, reserves were 4,705 koz.", TOTAL)[0]
+
+
+def test_a_number_written_as_a_word_in_the_report():
+    assert check("There are 20 generators.", "twenty generators", text="It has twenty generators.", kind="prose") == []
+
+
+def test_reserves_and_resources_are_not_confused():
+    resources = "Table 14-1: Mineral Resources, exclusive of Mineral Reserves\nIndicated   50,000   1.1   1,800"
+    row = "Indicated 50,000 1.1 1,800"
+    assert check("Indicated resources are 1,800 koz.", row, text=resources, section=14) == []
+    assert "resources" in check("Reserves are 1,800 koz.", row, text=resources, section=14)[0]
+    assert "reserves" in check("Les ressources sont de 4 705 koz.", TOTAL)[0]
+
+
+def test_a_claim_about_another_mine_is_rejected():
+    assert "Fekola" in check("Fekola has 4,705 koz of reserves.", TOTAL)[0]
+    assert "Fekola" in check("Cardinal has 4,705 koz of reserves.", TOTAL)[0]
+
+
+def test_a_mine_named_in_the_quote_or_replaced_by_another_is_accepted():
+    assert check("The plant is like the one at Fekola.", "similar to Fekola", text="It is similar to Fekola.", kind="prose") == []
+    assert check("Sabodala has a plant.", "has a plant", text="It has a plant.", kind="prose", report="sabodala-2017") == []

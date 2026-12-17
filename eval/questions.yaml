@@ -1,6 +1,7 @@
 # Test questions. Written from the report pages, not with our own search, and before the search was tuned.
 # kind: single (one mine), mines (compares mines), editions (compares reports of one mine), none (the reports do not say).
 # pages: every PDF page that answers the question. any_of: the card must contain one of these to hold the answer.
+# says: what the written answer must contain for that report. | separates accepted forms. A figure is compared as a number.
 # held-back questions are scored once, at the end. Do not tune the search on them.
 - id: kibali-hydro
   kind: single
@@ -12,6 +13,7 @@
   - report: kibali-2025
     pages: [28, 289, 294]
     any_of: ['42.8']
+    says: ['42.8']
 - id: moghrein-staff
   kind: single
   split: development
@@ -22,6 +24,7 @@
   - report: guelb-moghrein-2016
     pages: [25]
     any_of: ['1,082']
+    says: ['1,082']
 - id: agbaou-rain
   kind: single
   split: held-back
@@ -32,6 +35,7 @@
   - report: agbaou-2023
     pages: [10, 31]
     any_of: ['1,196']
+    says: ['1,196']
 - id: kurmuk-power
   kind: single
   split: held-back
@@ -42,6 +46,7 @@
   - report: kurmuk-2023
     pages: [12, 19, 24, 32, 74, 89, 90, 114, 115]
     any_of: [132 kV]
+    says: ['grid|reseau']
 - id: sadiola-end
   kind: single
   split: development
@@ -52,6 +57,7 @@
   - report: sadiola-2023
     pages: [21, 90, 94, 100]
     any_of: ['2041']
+    says: ['2038', '2041']
 - id: wassa-stream
   kind: single
   split: development
@@ -62,6 +68,7 @@
   - report: wassa-2020
     pages: [17, 46, 261, 318]
     any_of: [10.5%]
+    says: ['10.5', '5.5']
 - id: tarkwa-royalty
   kind: single
   split: development
@@ -72,6 +79,7 @@
   - report: tarkwa-2021
     pages: [23]
     any_of: [royalty rate of 4 %]
+    says: ['4']
 - id: namdini-payback
   kind: single
   split: held-back
@@ -82,6 +90,7 @@
   - report: namdini-2018
     pages: [335, 337, 340, 341]
     any_of: ['1.8']
+    says: ['1.8']
 - id: boungou-irr
   kind: single
   split: development
@@ -92,6 +101,7 @@
   - report: natougou-2016
     pages: [43, 393, 395]
     any_of: ['48']
+    says: ['48']
 - id: sanbrado-aisc
   kind: single
   split: development
@@ -102,6 +112,7 @@
   - report: sanbrado-2019
     pages: [22, 52, 379, 401]
     any_of: ['633']
+    says: ['633']
 - id: sissingue-power
   kind: single
   split: held-back
@@ -112,6 +123,7 @@
   - report: sissingue-2015
     pages: [36, 276]
     any_of: [diesel fuelled power station]
+    says: ['diesel']
 - id: yaoure-recovery
   kind: single
   split: development
@@ -122,6 +134,7 @@
   - report: yaoure-2017
     pages: [28, 244]
     any_of: [Design gold recovery]
+    says: ['93']
 - id: lafigue-line
   kind: single
   split: development
@@ -132,6 +145,7 @@
   - report: lafigue-2022
     pages: [37, 46, 96, 120, 523, 544]
     any_of: [33 km]
+    says: ['225', '33']
 - id: seguela-reserves
   kind: single
   split: development
@@ -142,6 +156,7 @@
   - report: seguela-2020
     pages: [179]
     any_of: [no defined Mineral Reserves]
+    says: ['no |not |none']
 - id: prestea-depth
   kind: single
   split: held-back
@@ -152,6 +167,7 @@
   - report: prestea-2017
     pages: [14, 34, 46]
     any_of: ['1,450 m']
+    says: ['1,450']
 - id: siou-methods
   kind: single
   split: held-back
@@ -162,6 +178,7 @@
   - report: mana-2017
     pages: [23, 155, 224]
     any_of: [cut and fill]
+    says: ['long hole|longhole|long-hole', 'cut and fill|cut-and-fill']
 - id: chirano-backup
   kind: single
   split: development
@@ -172,6 +189,7 @@
   - report: chirano-2021
     pages: [21, 195]
     any_of: [1.8MW]
+    says: ['diesel|generator|genset']
 - id: kubi-toll
   kind: single
   split: development
@@ -182,6 +200,7 @@
   - report: kubi-2022
     pages: [132, 146]
     any_of: [15%]
+    says: ['toll', '15']
 - id: kalana-buffer
   kind: single
   split: held-back
@@ -192,6 +211,7 @@
   - report: kalana-2020
     pages: [56, 66, 283, 284, 313, 350, 355, 399]
     any_of: [350 m]
+    says: ['350']
 - id: lumwana-peak
   kind: single
   split: development
@@ -202,6 +222,7 @@
   - report: lumwana-2024
     pages: [21, 183, 212]
     any_of: ['354']
+    says: ['354', '2039']
 - id: bibiani-rate
   kind: single
   split: development
@@ -212,6 +233,7 @@
   - report: bibiani-2023
     pages: [17, 25]
     any_of: [4.0Mtpa]
+    says: ['4']
 - id: assafou-payback
   kind: single
   split: held-back
@@ -222,6 +244,7 @@
   - report: assafou-2024
     pages: [75, 637, 684]
     any_of: ['3.3']
+    says: ['3.3']
 - id: ity-first-gold
   kind: single
   split: development
@@ -232,6 +255,7 @@
   - report: ity-2019
     pages: [23, 29, 45]
     any_of: ['March 18, 2019']
+    says: ['march', '2019']
 - id: esaase-haul
   kind: single
   split: development
@@ -242,6 +266,7 @@
   - report: asanko-2022-12
     pages: [47, 64, 356, 369, 391]
     any_of: [28 km]
+    says: ['28']
 - id: tasiast-water
   kind: single
   split: held-back
@@ -252,6 +277,7 @@
   - report: tasiast-2024
     pages: [13, 38, 217]
     any_of: [64 km]
+    says: ['64|bore']
 - id: tasiast-reserves
   kind: single
   split: development
@@ -262,6 +288,7 @@
   - report: tasiast-2024
     pages: [10, 18, 169]
     any_of: ['102,831']
+    says: ['102,831', '4,705']
 - id: essakane-price
   kind: single
   split: held-back
@@ -272,6 +299,7 @@
   - report: essakane-2023
     pages: [49, 56, 195, 198, 227, 254]
     any_of: ['1,400/oz']
+    says: ['1,400']
 - id: fekola-royalty
   kind: single
   split: held-back
@@ -282,6 +310,7 @@
   - report: fekola-2023
     pages: [42, 212, 219, 251]
     any_of: [8.25%]
+    says: ['8.25']
 - id: loulo-power
   kind: single
   split: development
@@ -292,6 +321,7 @@
   - report: loulo-gounkoto-2022
     pages: [63, 370]
     any_of: [72 MW]
+    says: ['72']
 - id: massawa-biox
   kind: single
   split: held-back
@@ -302,6 +332,7 @@
   - report: sabodala-massawa-2025
     pages: [45, 55, 592]
     any_of: [1.2 Mt/a]
+    says: ['1.2']
 - id: edikan-rate
   kind: single
   split: held-back
@@ -312,6 +343,7 @@
   - report: edikan-2021
     pages: [203, 239]
     any_of: [7Mtpa]
+    says: ['7']
 - id: bonikro-contract
   kind: single
   split: development
@@ -322,6 +354,7 @@
   - report: bonikro-2023
     pages: [15, 78, 97]
     any_of: [July 2022]
+    says: ['july', '2022']
 - id: price-tasiast-essakane
   kind: mines
   split: development
@@ -332,9 +365,11 @@
   - report: tasiast-2024
     pages: [10, 18, 169]
     any_of: ['1,600 per ounce']
+    says: ['1,600']
   - report: essakane-2023
     pages: [49, 56, 195, 198, 227, 254]
     any_of: ['1,400/oz']
+    says: ['1,400']
 - id: royalty-loulo-kibali
   kind: mines
   split: held-back
@@ -345,9 +380,11 @@
   - report: loulo-gounkoto-2022
     pages: [19, 25, 33, 59, 246, 248, 250, 251, 265, 271, 375]
     any_of: [6%]
+    says: ['6']
   - report: kibali-2025
     pages: [31, 46, 167, 171, 172, 173, 174, 177, 182, 183, 202, 338, 339]
     any_of: [5.7%]
+    says: ['5.7']
 - id: payback-sanbrado-seguela
   kind: mines
   split: held-back
@@ -358,9 +395,11 @@
   - report: sanbrado-2019
     pages: [22, 53, 398, 403]
     any_of: [14 month]
+    says: ['14']
   - report: seguela-2020
     pages: [35, 298, 299, 307, 309]
     any_of: ['1.2']
+    says: ['1.2']
 - id: solar-tasiast-essakane
   kind: mines
   split: development
@@ -371,9 +410,11 @@
   - report: tasiast-2024
     pages: [9, 217]
     any_of: [34 MW]
+    says: ['34']
   - report: essakane-2023
     pages: [80]
     any_of: [15 MW]
+    says: ['15']
 - id: rain-sissingue-yaoure
   kind: mines
   split: development
@@ -384,9 +425,11 @@
   - report: sissingue-2015
     pages: [63, 64]
     any_of: ['1,160']
+    says: ['1,160']
   - report: yaoure-2017
     pages: [48, 257]
     any_of: ['1,273']
+    says: ['1,273']
 - id: plant-kurmuk-sadiola
   kind: mines
   split: development
@@ -397,9 +440,11 @@
   - report: kurmuk-2023
     pages: [15, 17, 23, 28, 70, 78, 110, 112]
     any_of: [4.4 Mt/a]
+    says: ['4.4']
   - report: sadiola-2023
     pages: [13, 22, 37, 100, 102, 137, 151]
     any_of: [5 Mt/a]
+    says: ['5|8.5']
 - id: reserves-fekola-loulo
   kind: mines
   split: development
@@ -410,9 +455,11 @@
   - report: fekola-2023
     pages: [43, 253]
     any_of: ['3,390']
+    says: ['3,390|3.39|3.4']
   - report: loulo-gounkoto-2022
     pages: [27, 261, 262, 302, 303, 308]
     any_of: [8.3 Moz, '67 ']
+    says: ['8.3|67|8,300']
 - id: strip-agbaou-lumwana
   kind: mines
   split: held-back
@@ -423,9 +470,11 @@
   - report: agbaou-2023
     pages: [19, 59, 83, 87]
     any_of: ['11.2']
+    says: ['11.2']
   - report: lumwana-2024
     pages: [23, 212]
     any_of: ['4.7']
+    says: ['4.7']
 - id: methods-prestea-chirano
   kind: mines
   split: held-back
@@ -436,9 +485,11 @@
   - report: prestea-2017
     pages: [16, 17, 22, 157, 158, 188, 190]
     any_of: [shrinkage]
+    says: ['shrinkage']
   - report: chirano-2021
     pages: [20, 166, 167, 242]
     any_of: [sub level, sub-level]
+    says: ['sub level|sub-level|sublevel']
 - id: closure-tasiast-essakane
   kind: mines
   split: development
@@ -449,9 +500,11 @@
   - report: tasiast-2024
     pages: [19, 222]
     any_of: [64 million]
+    says: ['64']
   - report: essakane-2023
     pages: [54, 231, 243, 255]
     any_of: ['104.3']
+    says: ['104.3']
 - id: ed-tasiast-reserves
   kind: editions
   split: development
@@ -462,9 +515,11 @@
   - report: tasiast-2019
     pages: [15, 135]
     any_of: ['7,207']
+    says: ['120,838', '7,207']
   - report: tasiast-2024
     pages: [10, 18, 169]
     any_of: ['102,831']
+    says: ['102,831', '4,705']
 - id: ed-tasiast-price
   kind: editions
   split: held-back
@@ -475,9 +530,11 @@
   - report: tasiast-2019
     pages: [15, 135]
     any_of: [1200/oz, '1,200/oz']
+    says: ['1,200']
   - report: tasiast-2024
     pages: [10, 18, 169]
     any_of: ['1,600 per ounce']
+    says: ['1,600']
 - id: ed-essakane-reserves
   kind: editions
   split: development
@@ -488,9 +545,11 @@
   - report: essakane-2019
     pages: [14, 295, 302, 304]
     any_of: ['129,299']
+    says: ['129,299', '3,985']
   - report: essakane-2023
     pages: [49, 198]
     any_of: ['65,529']
+    says: ['65,529', '2,348']
 - id: ed-tasiast-closure
   kind: editions
   split: held-back
@@ -501,9 +560,11 @@
   - report: tasiast-2019
     pages: [11, 190, 204]
     any_of: ['45.4']
+    says: ['45.4']
   - report: tasiast-2024
     pages: [19, 222]
     any_of: [64 million]
+    says: ['64']
 - id: ed-bibiani-reserves
   kind: editions
   split: held-back
@@ -514,9 +575,11 @@
   - report: bibiani-2022
     pages: [15, 119, 129]
     any_of: ['28.409']
+    says: ['28.409|28.4', '1.95']
   - report: bibiani-2023
     pages: [24, 175]
     any_of: ['27.42']
+    says: ['27.42|27.4', '1.95']
 - id: ed-massawa-price
   kind: editions
   split: development
@@ -527,9 +590,11 @@
   - report: sabodala-massawa-2021
     pages: [41, 43, 52, 361, 390, 391, 520, 528]
     any_of: [USD 1300/oz]
+    says: ['1,300']
   - report: sabodala-massawa-2025
     pages: [52, 62, 496, 527, 528, 532, 671]
     any_of: [USD 1900]
+    says: ['1,900']
 - id: ed-massawa-reserves
   kind: editions
   split: development
@@ -540,9 +605,11 @@
   - report: sabodala-massawa-2021
     pages: [41, 387, 389, 390, 429]
     any_of: [4 440]
+    says: ['4,440']
   - report: sabodala-massawa-2025
     pages: [52, 528, 532, 574, 576]
     any_of: [2 768]
+    says: ['2,768']
 - id: ed-asanko-reserves
   kind: editions
   split: development
@@ -553,9 +620,11 @@
   - report: asanko-2022-02
     pages: [34, 42, 371]
     any_of: [not in a position to declare, insufficient, Not applicable]
+    says: ['no |not |insufficient']
   - report: asanko-2022-12
     pages: [44, 313]
     any_of: [Summary of the Mineral Reserves]
+    says: ['reserve']
 - id: no-salary
   kind: none
   split: development

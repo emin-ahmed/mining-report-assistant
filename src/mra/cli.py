@@ -1,14 +1,17 @@
-"""Command line: mra fetch | build | show | load | search | eval."""
+"""Command line: mra fetch | build | show | load | search | ask | eval | eval-answers."""
 
 import argparse
 import json
 import sys
+from collections import Counter
 
+from .answer import answer, as_text
 from .build import build
 from .catalog import DATA, load_reports
 from .download import IncompleteDownload, fetch
-from .evaluate import load_questions, summary, where_found
+from .evaluate import grade, load_questions, summary, where_found
 from .index import URL, load
+from .model import DEFAULT, MODELS, ModelError, OpenRouter, OutOfCredit
 from .quality import problems
 from .retrieve import find_cards
 
@@ -64,6 +67,26 @@ def cmd_search(args) -> int:
     return 0 if hits else 1
 
 
+def cmd_ask(args) -> int:
+    """Answer a question, with the report and page of every fact."""
+    client, model = _database()
+    reports = load_reports()
+    cards = find_cards(client, model, args.question, reports, mine=args.mine, country=args.country)
+    try:
+        result = answer(args.question, cards, OpenRouter(args.model), reports)
+    except ModelError as error:
+        print(error, file=sys.stderr)
+        return 2
+    print(as_text(result, reports))
+    if args.details:
+        for claim in result.first_failures:
+            print(f"sent back: {claim['text']} ({'; '.join(claim['problems'])})")
+        for claim in result.removed:
+            print(f"removed: {claim['text']} ({'; '.join(claim['problems'])})")
+        print(f"{result.model}: {result.status}, {result.calls} calls, ${result.cost:.5f}, {result.seconds:.1f} s")
+    return 0 if result.status == "answered" else 1
+
+
 def cmd_eval(args) -> int:
     """Score the search on the questions in eval/questions.yaml."""
     client, model = _database()
@@ -76,6 +99,39 @@ def cmd_eval(args) -> int:
     print(f"{'in the top 8':14} {'questions':>9} {'right page':>10} {'right card':>10}")
     for group, row in summary(found).items():
         print(f"{group:14} {row['questions']:9} {row['page']:10} {row['card']:10}")
+    return 0
+
+
+def cmd_eval_answers(args) -> int:
+    """Write and grade an answer to every test question. Each call costs a little money."""
+    split = "held-back" if args.held_back else "development"
+    client, model = _database()
+    reports, writer, rows = load_reports(), OpenRouter(args.model), []
+    for question in load_questions(split):
+        if args.question and question["id"] not in args.question:
+            continue
+        cards = find_cards(client, model, question["question"], reports)
+        try:
+            result = answer(question["question"], cards, writer, reports)
+            verdict = grade(question, result)
+        except OutOfCredit as error:
+            print(f"Stopped at {question['id']}. {error}", file=sys.stderr)
+            break
+        except ModelError as error:
+            result, verdict = None, f"error: {error}"
+        rows.append({"id": question["id"], "kind": question["kind"], "grade": verdict, "expected": question["answer"]} | (
+            {"status": result.status, "shown": as_text(result, reports), "cost": result.cost, "seconds": round(result.seconds, 1),
+             "calls": result.calls, "first_failures": result.first_failures, "removed": result.removed} if result else {}))
+        print(f"{question['id']:24} {verdict}", flush=True)
+    done = [r for r in rows if "cost" in r]
+    if not done:
+        return 2
+    folder = DATA / "answers"
+    folder.mkdir(exist_ok=True)
+    (folder / f"{split}-{args.model}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"\n{writer.name}: " + ", ".join(f"{verdict} {n}" for verdict, n in Counter(r["grade"] for r in rows).most_common()))
+    print(f"cost ${sum(r['cost'] for r in done):.4f}, median {sorted(r['seconds'] for r in done)[len(done) // 2]} s, "
+          f"claims removed by the checks {sum(len(r['removed']) for r in done)}")
     return 0
 
 
@@ -104,10 +160,22 @@ def main() -> int:
     find.add_argument("--only", choices=["meaning", "keywords"], help="run one half of the search alone")
     find.add_argument("--limit", type=int, default=8)
     find.set_defaults(run=cmd_search)
+    ask = commands.add_parser("ask", help="answer a question, with the report and page of every fact")
+    ask.add_argument("question")
+    ask.add_argument("--mine")
+    ask.add_argument("--country")
+    ask.add_argument("--model", choices=list(MODELS), default=DEFAULT)
+    ask.add_argument("--details", action="store_true", help="also show the cost and the claims that were removed")
+    ask.set_defaults(run=cmd_ask)
     score = commands.add_parser("eval", help="score the search on the test questions")
     score.add_argument("--held-back", action="store_true", help="use the questions kept for the final score")
     score.add_argument("--only", choices=["meaning", "keywords"], help="score one half of the search alone")
     score.set_defaults(run=cmd_eval)
+    written = commands.add_parser("eval-answers", help="write and grade an answer to every test question")
+    written.add_argument("--held-back", action="store_true", help="use the questions kept for the final score")
+    written.add_argument("--model", choices=list(MODELS), default=DEFAULT)
+    written.add_argument("--question", action="append", help="only this question id. Can be repeated")
+    written.set_defaults(run=cmd_eval_answers)
     args = parser.parse_args()
     return args.run(args)
 

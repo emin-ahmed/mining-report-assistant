@@ -1,7 +1,7 @@
 import pytest
 
 from mra.catalog import load_reports
-from mra.understand import understand
+from mra.understand import is_french, understand
 
 REPORTS = load_reports()
 
@@ -60,3 +60,12 @@ def test_the_topic_points_to_the_section_of_the_standard(question, section):
 
 def test_a_question_without_a_known_topic_points_nowhere():
     assert understand("Who wrote the Tasiast report?", REPORTS).sections == []
+
+
+@pytest.mark.parametrize("question, french", [
+    ("Quelles sont les réserves de Fekola ?", True), ("Combien de femmes travaillent à Ity ?", True),
+    ("Comment Ity est-il alimenté ?", True), ("What are the reserves at Séguéla?", False),
+    ("Compare Fekola and Loulo-Gounkoto", False), ("Which mines are in Côte d'Ivoire?", False),
+])
+def test_french_is_recognised(question, french):
+    assert is_french(question) == french

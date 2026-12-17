@@ -23,6 +23,7 @@ class Report:
     aliases: tuple[str, ...] = ()
     superseded_by: str | None = None  # the mine that now covers this one
     notes: str | None = None  # anything a reader of this report should know
+    basis: str | None = None  # what share of the mine the figures stand for, when it is not all of it
 
     @property
     def pdf(self) -> Path:
