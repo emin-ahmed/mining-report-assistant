@@ -6,6 +6,7 @@ from .catalog import Report, latest_editions
 from .index import COLLECTION, Model
 from .keywords import question_vector
 from .understand import Filters, Understood, understand
+from .verify import parts_named
 
 CANDIDATES = 50  # how many passages each ranking puts forward
 STATEMENTS = {14, 15}  # resources and reserves: the standard requires these figures in a table
@@ -84,10 +85,13 @@ def _statement_first(client: QdrantClient, model: Model, question: str, only: st
     that matches them best takes the first place. Without this, a short table that repeats the word "resources", such as
     resources in stockpiles, can push the statement itself out of the cards."""
     words = " ".join(CATEGORIES[s] for s in sorted(statements))
-    best = _fused(client, _halves(model, f"{question} {words}", only), [tables], 1)
+    candidates = _fused(client, _halves(model, f"{question} {words}", only), [tables], 3)
+    # A table of one part of the mine, such as "Loulo Mineral Reserves", repeats the categories for each deposit and can
+    # match best. The statement of the whole mine is wanted.
+    best = next((c for c in candidates if len(parts_named(" ".join(c["text"].strip().splitlines()[:2]), c["mine"])) != 1), None)
     if not best:
         return cards
-    return (best + [c for c in cards if c["id"] != best[0]["id"]])[:limit]
+    return ([best] + [c for c in cards if c["id"] != best["id"]])[:limit]
 
 
 def _must(**fields) -> list[models.FieldCondition]:

@@ -107,16 +107,26 @@ def _mixes_kinds(text: str, quotes: list[str], card: dict) -> str | None:
     return shown[0] if len(claimed) == len(shown) == 1 and claimed != shown else None
 
 
+def parts_named(place: str, mine: str) -> list[str]:
+    """Loulo-Gounkoto is two mines reported apart and together. The parts of the mine that a title or a quote gives
+    reserves or resources for: "Loulo Mineral Reserves", but not "Loulo-Gounkoto Mineral Reserves", nor a company that
+    carries the name of the mine, such as "Sabodala MC"."""
+    parts = mine.split("-")
+    if len(parts) < 2:
+        return []
+    return [part for part in parts if re.search(rf"(?<![-\w]){re.escape(flat(part))}(?: [a-z]+){{0,4}} (?:reserves?|res+ources?)\b", plain(place))]
+
+
 def _only_part(text: str, quotes: list[str], card: dict) -> str | None:
-    """Loulo-Gounkoto is two mines reported together. The reserves of Loulo alone are not those of Loulo-Gounkoto."""
-    whole, parts = flat(card["mine"]), card["mine"].split("-")
-    if len(parts) < 2 or whole not in plain(text) or not kinds(text):
+    """The reserves of Loulo alone, given as those of Loulo-Gounkoto. A sentence that names the part is honest and passes."""
+    if flat(card["mine"]) not in plain(text) or not kinds(text):
         return None
     for place in (" ".join(quotes), " ".join(card["text"].strip().splitlines()[:2])):
-        # "Loulo Mineral Reserves", but not "Loulo-Gounkoto Mineral Reserves", nor a company that has the name of the mine
-        named = [part for part in parts if re.search(rf"(?<![-\w]){re.escape(flat(part))}(?: [a-z]+){{0,4}} (?:reserves?|res+ources?)\b", plain(place))]
-        if named:
-            return named[0] if len(named) == 1 else None
+        if named := parts_named(place, card["mine"]):
+            part = named[0] if len(named) == 1 else None
+            if part and re.search(rf"(?<![-\w]){re.escape(flat(part))}(?![-\w])", plain(text)):
+                return None
+            return part
     return None
 
 

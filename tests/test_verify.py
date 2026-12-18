@@ -184,3 +184,9 @@ def test_the_name_of_a_company_is_not_a_part_of_the_mine():
     text = HALF.replace("Table 15-22 Sabodala", "Table 15-1").replace("Proven + Probable", "Total Sabodala MC (90% owned)")
     assert check("Sabodala-Massawa's reserves are 43.77 Mt at 4.34 g/t for 6.11 Moz", "Total Sabodala MC (90% owned) 43.77 4.34 6.11",
                  text=text, report="new-2025") == []
+
+
+def test_a_sentence_that_names_the_part_as_well_as_the_whole_mine_is_accepted():
+    """What the correction asks for: name the part. "Sabodala, one part of Sabodala-Massawa, has..." is honest."""
+    both = "Sabodala, one part of Sabodala-Massawa, has reserves of 43.77 Mt at 4.34 g/t for 6.11 Moz"
+    assert check(both, "Table 15-22 Sabodala Mineral Reserves as of 31 December 2024", HALF_ROW, text=HALF, report="new-2025") == []

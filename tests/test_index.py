@@ -151,3 +151,22 @@ def test_the_statement_table_comes_first_for_a_resources_question(setup):
     load(client, REPORTS, model, folder)
     hits = find_cards(client, model, "What are the mineral resources of the Demo mine?", REPORTS, only="keywords")
     assert [h["page"] for h in hits][0] == 1 and {h["page"] for h in hits} == {1, 2, 3}
+
+
+PAIR = R("pair-2024", "Gara-Yalea", "2024-12-31")
+
+
+def test_the_statement_of_the_whole_mine_is_preferred_to_the_statement_of_one_part(setup):
+    """Loulo-Gounkoto reports Loulo and Gounkoto apart, then together. The table of one part can match the words
+    of the standard better, because it repeats them for each deposit. The whole mine's table must come first."""
+    client, model, folder, write = setup
+    reports = REPORTS + [PAIR]
+    part = ("Table 15-22 Gara Mineral Reserves as of 31 December 2024\nProven 3.70 5.71 0.68\nProbable 12.18 5.63 2.20\n"
+            "Proven + Probable 15.88 5.65 2.88\nProven 6.15 4.03 0.80\nProbable 7.39 4.01 0.95\nProven + Probable 13.54 4.02 1.75")
+    whole = ("Table 15-1 Gara-Yalea Mineral Reserve Estimate Summary as of 31 December 2024\nCategory Tonnes Grade Gold\n"
+             "Proven 13.84 4.07 1.81\nProbable 29.93 4.47 4.30\nProven and Probable 43.77 4.34 6.11\n"
+             "Notes: reported on a 100% basis at a gold price of 1,300 per ounce, with dilution and ore loss, by the Qualified Person.")
+    (folder / "pair-2024.jsonl").write_text(json.dumps(P("pair-2024", 1, part, table="15-22")) + "\n" + json.dumps(P("pair-2024", 2, whole, table="15-1")) + "\n", encoding="utf-8")
+    load(client, reports, model, folder)
+    hits = find_cards(client, model, "What are the reserves at Gara-Yalea?", reports, only="keywords")
+    assert [h["page"] for h in hits] == [2, 1]
