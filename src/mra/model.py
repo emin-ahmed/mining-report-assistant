@@ -45,6 +45,13 @@ def api_key() -> str:
     raise ModelError("No OpenRouter key. Put OPENROUTER_API_KEY=your-key in the .env file.")
 
 
+def refusal(status: int, message: str) -> ModelError:
+    """What went wrong at OpenRouter, in words that say what to do."""
+    if status == 402:
+        return OutOfCredit("The OpenRouter account does not have enough credit to write an answer. Add some at openrouter.ai/settings/credits, then ask again.")
+    return ModelError("OpenRouter: " + ("the key in the .env file is not valid." if status == 401 else message))
+
+
 def read_reply(response: dict) -> Reply:
     """The content of a reply, or an error. OpenRouter can report a failure inside a reply that looks successful."""
     choice = (response.get("choices") or [{}])[0]
@@ -80,8 +87,7 @@ class OpenRouter:
                         "quantizations": ["fp8", "fp16", "bf16", "unknown"]}})  # no heavily compressed copies
                 return read_reply(response.model_dump())
             except APIStatusError as error:
-                kind = OutOfCredit if error.status_code == 402 else ModelError
-                raise kind(f"OpenRouter: {'the key is not valid' if error.status_code == 401 else error.message}") from error
+                raise refusal(error.status_code, error.message) from error
             except APIConnectionError as error:
                 raise ModelError("OpenRouter cannot be reached. Check the internet connection.") from error
             except ModelError:
