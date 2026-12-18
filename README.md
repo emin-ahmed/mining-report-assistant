@@ -2,7 +2,7 @@
 
 Ask a question about Africa's mines. The tool searches 13,720 pages of public technical reports, answers, and shows the page the answer comes from. You do not need to know which report holds it.
 
-![The answer on the left, and the page of the report with the quoted words marked on the right](docs/screenshot.png)
+![The answer on the left, with its source. On the right, the page of the report with the quoted words marked](docs/screenshot.png)
 
 **Why it can be trusted.** A language model writes the answer, but it never has the last word. Code checks that every quote is in the report and that every number is in a quote. A claim that fails is removed. When the reports do not hold the answer, the tool says so. The quoted words are marked on the page, so a reader can check them in seconds.
 
