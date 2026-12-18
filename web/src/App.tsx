@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ask, getReports, type Answer, type Claim, type Filters, type Mark, type Report } from "./api";
+import { ask, getReports, type Answer, type Claim, type Mark, type Report } from "./api";
 import { AnswerView } from "./AnswerView";
 import { Collection } from "./Collection";
 import { PageViewer } from "./PageViewer";
@@ -13,8 +13,7 @@ type Result = { state: "none" } | { state: "waiting" } | { state: "failed"; mess
 export function App() {
   const start = useRef(fromAddress(window.location.search)).current;
   const [reports, setReports] = useState<Report[]>([]);
-  const [question, setQuestion] = useState(start.question);
-  const [filters, setFilters] = useState<Filters>(start.filters);
+  const [question, setQuestion] = useState(start);
   const [result, setResult] = useState<Result>({ state: "none" });
   const [opened, setOpened] = useState<Opened | null>(null);
   const ground = useRef<HTMLElement>(null);
@@ -24,7 +23,7 @@ export function App() {
     getReports().then(setReports, (error: Error) => setResult({ state: "failed", message: error.message }));
   }, []);
 
-  useEffect(() => window.history.replaceState(null, "", window.location.pathname + toAddress({ question, filters })), [question, filters]);
+  useEffect(() => window.history.replaceState(null, "", window.location.pathname + toAddress(question)), [question]);
 
   const open = (claim: Claim) => setOpened({ report: claim.source.report, page: firstPage(claim), marks: claim.marks });
 
@@ -38,7 +37,7 @@ export function App() {
     setOpened(null);
     setResult({ state: "waiting" });
     try {
-      const answer = await ask(text, filters, mine.signal);
+      const answer = await ask(text, mine.signal);
       setResult({ state: "done", answer });
       if (answer.claims[0]) open(answer.claims[0]);
     } catch (error) {
@@ -51,19 +50,19 @@ export function App() {
     <div className="layout">
       <main className="desk">
         <h1>Mining report assistant</h1>
-        <QuestionForm reports={reports} question={question} filters={filters} waiting={result.state === "waiting"}
-          showExamples={result.state === "none"} onQuestion={setQuestion} onFilters={setFilters} onAsk={submit} />
+        <QuestionForm question={question} waiting={result.state === "waiting"} showExamples={result.state === "none"}
+          onQuestion={setQuestion} onAsk={submit} />
         <div aria-live="polite" className="result">
           {result.state === "waiting" && <p className="waiting">Searching the reports and checking the answer…</p>}
           {result.state === "failed" && <p className="failed">{result.message}</p>}
-          {result.state === "done" && <AnswerView answer={result.answer} opened={opened} onOpen={(claim) => { open(claim); goToPage(); }}
+          {result.state === "done" && <AnswerView answer={result.answer} newest={reports.filter((r) => r.latest).length} opened={opened} onOpen={(claim) => { open(claim); goToPage(); }}
             onOpenSource={(source) => { setOpened({ report: source.report, page: source.page, marks: [] }); goToPage(); }} />}
         </div>
       </main>
       <section className="ground" ref={ground} aria-label={report ? "Page of the report" : "Reports"}>
         {opened && report
           ? <PageViewer key={report.id} report={report} opened={opened} onPage={(page) => setOpened({ ...opened, page })} onClose={() => setOpened(null)} />
-          : <Collection reports={reports} chosen={filters.mine} onMine={(mine) => setFilters({ mine, country: null, year: null })} />}
+          : <Collection reports={reports} />}
       </section>
     </div>
   );

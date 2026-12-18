@@ -1,17 +1,18 @@
 import { useState } from "react";
 import type { Answer, Claim, Language, Source } from "./api";
 import type { Opened } from "./App";
-import { citation, day, place, precise } from "./words";
+import { citation, day, place, precise, searchedText } from "./words";
 
 const WORDS = {
   en: { report: "report of", show: "Show on the page", shown: "Shown on the page", copy: "Copy with source", copied: "Copied" },
   fr: { report: "rapport du", show: "Voir sur la page", shown: "Affiché sur la page", copy: "Copier avec la source", copied: "Copié" },
 };
 
-type Props = { answer: Answer; opened: Opened | null; onOpen: (claim: Claim) => void; onOpenSource: (source: Source) => void };
+type Props = { answer: Answer; newest: number; opened: Opened | null; onOpen: (claim: Claim) => void; onOpenSource: (source: Source) => void };
 
-export function AnswerView({ answer, opened, onOpen, onOpenSource }: Props) {
+export function AnswerView({ answer, newest, opened, onOpen, onOpenSource }: Props) {
   const { language, claims, notes, look_at } = answer;
+  const searched = searchedText(answer.searched, newest, new Set(claims.map((c) => c.source.report)).size, language);
   return (
     <div lang={language}>
       {claims.map((claim) => (
@@ -28,6 +29,7 @@ export function AnswerView({ answer, opened, onOpen, onOpenSource }: Props) {
           ))}
         </ul>
       )}
+      {searched && <p className="searched">{searched}</p>}
     </div>
   );
 }

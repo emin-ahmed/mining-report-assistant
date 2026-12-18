@@ -1,23 +1,24 @@
 import { describe, expect, test } from "vitest";
-import type { Claim, Report, Source } from "./api";
-import { choices, citation, day, firstPage, fromAddress, place, precise, toAddress } from "./words";
+import type { Claim, Searched, Source } from "./api";
+import { citation, day, firstPage, fromAddress, place, precise, searchedText, toAddress } from "./words";
 
-const report = (mine: string, country: string, year: number, superseded_by: string | null = null): Report => ({
-  id: `${mine}-${year}`, mine, country, operator: "Operator", effective_date: `${year}-12-31`, year, pages: 100, url: "", latest: true, superseded_by,
-});
-const REPORTS = [report("Demo", "Mali", 2019), report("Demo", "Mali", 2024), report("Else", "Ghana", 2024), report("Old", "Mali", 2017, "Demo")];
-const NONE = { mine: null, country: null, year: null };
 const SOURCE: Source = { report: "Demo-2024", mine: "Demo", effective_date: "2024-12-31", table: "15-1", page: 169, page_end: 169, section: 15, section_title: "Mineral reserve estimates" };
 
-describe("choices", () => {
-  test("offer every mine, without those that another mine replaced", () => {
-    expect(choices(REPORTS, NONE)).toEqual({ mines: ["Demo", "Else"], countries: ["Ghana", "Mali"], years: [2024, 2019, 2017] });
+describe("what was searched", () => {
+  const searched = (reports: number, passages: number): Searched => ({ reports: Array.from({ length: reports }, (_, n) => `r${n}`), passages, all_reports: 39, all_passages: 24893 });
+  test("every mine, when the question names none", () => {
+    expect(searchedText(searched(31, 20000), 31, 2, "en")).toBe("Searched 20,000 passages, in the newest report of every mine. The answer comes from 2 reports. Other mines may also match.");
+    expect(searchedText(searched(31, 20000), 31, 1, "en")).toBe("Searched 20,000 passages, in the newest report of every mine. The answer comes from 1 report. Other mines may also match.");
   });
-  test("leave out what the other choices exclude", () => {
-    expect(choices(REPORTS, { ...NONE, country: "Ghana" }).mines).toEqual(["Else"]);
-    expect(choices(REPORTS, { ...NONE, mine: "Demo" }).years).toEqual([2024, 2019, 2017]);
-    expect(choices(REPORTS, { ...NONE, year: 2017 }).mines).toEqual(["Demo"]);
+  test("only some reports, when the question is about them", () => {
+    expect(searchedText(searched(1, 812), 31, 1, "en")).toBe("Your question pointed to 1 of 39 reports. Searched its 812 passages.");
+    expect(searchedText(searched(2, 1500), 31, 2, "en")).toBe("Your question pointed to 2 of 39 reports. Searched their 1,500 passages.");
   });
+  test("in French", () => {
+    expect(searchedText(searched(1, 1812), 31, 1, "fr").replace(/\s/g, " ")).toBe("Votre question désigne 1 rapport sur 39. Recherche dans ses 1 812 passages.");
+    expect(searchedText(searched(31, 20000), 31, 0, "fr").replace(/\s/g, " ")).toBe("Recherche dans 20 000 passages, dans le rapport le plus récent de chaque mine.");
+  });
+  test("nothing", () => expect(searchedText(searched(0, 0), 31, 0, "en")).toBe(""));
 });
 
 describe("source", () => {
@@ -51,12 +52,8 @@ test("the source names only the pages where the words are printed", () => {
   expect(precise({ ...claim, quotes: ["a"], marks: [mark(0, 170), mark(0, 170)] })).toMatchObject({ page: 170, page_end: 170 });
 });
 
-describe("address", () => {
-  test("keeps the question and the filters", () => {
-    const state = { question: "Réserves & or ?", filters: { mine: "Séguéla", country: null, year: 2020 } };
-    expect(fromAddress(toAddress(state))).toEqual(state);
-  });
-  test("ignores a year that is not one", () => {
-    expect(fromAddress("?year=soon")).toEqual({ question: "", filters: NONE });
-  });
+test("the address keeps the question", () => {
+  expect(fromAddress(toAddress("Réserves & or ?"))).toBe("Réserves & or ?");
+  expect(toAddress("")).toBe("");
+  expect(fromAddress("")).toBe("");
 });

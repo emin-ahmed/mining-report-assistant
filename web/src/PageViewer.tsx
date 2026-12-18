@@ -31,7 +31,7 @@ export function PageViewer({ report, opened, onPage, onClose }: Props) {
           <h2>{report.mine}, {day(report.effective_date, "en")}</h2>
           <p>{report.operator}. <a href={`${report.url}#page=${page}`} target="_blank" rel="noreferrer">Open the original PDF</a></p>
         </div>
-        <button type="button" onClick={onClose}>All reports</button>
+        <button type="button" onClick={onClose}>Close</button>
       </header>
       <div className="paper-area" ref={area} tabIndex={0} role="group" aria-label={`Page ${page}`}>
         {failed
