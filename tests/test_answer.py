@@ -179,7 +179,7 @@ def test_a_mine_left_out_by_the_filters_is_said_and_costs_nothing():
     writer = FakeWriter()
     result = answer("What are the reserves at Demo?", [], writer, REPORTS, Filters(mine="Else"))
     assert result.status == "not found" and writer.asked == []
-    assert "filters leave out Demo" in as_text(result, REPORTS)
+    assert as_text(result, REPORTS) == "Nothing was searched, because your filters leave out Demo."
 
 
 def test_a_chosen_mine_counts_as_named():

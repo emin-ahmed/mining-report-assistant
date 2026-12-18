@@ -63,7 +63,7 @@ def test_an_answer_gives_each_claim_with_its_source_and_where_it_is_printed(clie
     assert claim["note"] == "Figures are the owner's 90% share"
     assert {k: claim["source"][k] for k in ("report", "mine", "effective_date", "table", "page", "page_end")} == {
         "report": "else-2020", "mine": "Else", "effective_date": "2020-01-01", "table": "15-3", "page": 12, "page_end": 13}
-    assert [m["page"] for m in claim["marks"]] == [13]  # the table starts on page 12, the quoted row is on page 13
+    assert [(m["page"], m["quote"]) for m in claim["marks"]] == [(13, 0)]  # the table starts on page 12, the quoted row is on page 13
     assert claim["marks"][0]["x"] == pytest.approx(0.1) and claim["marks"][0]["width"] == pytest.approx(0.1)
 
 

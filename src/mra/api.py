@@ -48,6 +48,7 @@ class Source(BaseModel):
 
 class Mark(BaseModel):
     """Where quoted words are printed. Places are parts of the page, from 0 at the top left to 1."""
+    quote: int  # which of the quotes, counting from 0
     page: int
     x: float
     y: float
@@ -93,10 +94,10 @@ def _source(card: dict) -> Source:
 def _marks(claim: dict, pdf: Path) -> list[Mark]:
     """A table can run over two pages, so each quote is looked for on all the pages of its card."""
     card, found = claim["card"], []
-    for quote in claim["quotes"]:
+    for n, quote in enumerate(claim["quotes"]):
         for page in range(card["page"], card["page_end"] + 1):
             if words := find_quote(quote, read_words(pdf, page)):
-                found += [Mark(page=page, x=b.x0, y=b.y0, width=b.x1 - b.x0, height=b.y1 - b.y0) for b in boxes(words)]
+                found += [Mark(quote=n, page=page, x=b.x0, y=b.y0, width=b.x1 - b.x0, height=b.y1 - b.y0) for b in boxes(words)]
                 break
     return found
 
