@@ -39,7 +39,7 @@ question -> mine, edition, section -> filtered hybrid search -> a share for each
 | Each card states its mine, country, date and section before it is embedded | A reserves table rarely names its own mine, and most reports have a similar one | Embedding the bare table |
 | Plain rules read the mines, years and topic from the question | Exact, instant, easy to test, and a mistake can be explained | Asking a language model, which is slower and can guess |
 | Reports in a comparison share the 8 places equally | Otherwise one mine takes most of the places | One ranking for all |
-| For reserves and resources, the table that best matches the categories of the standard (measured, indicated, inferred; proven, probable) takes the first place | A short table that repeats the word "resources", such as resources in stockpiles, outranked the statement itself at Essakane | Letting the merged ranking decide alone |
+| For reserves and resources, the table that best matches the categories of the standard (measured, indicated, inferred; proven, probable) takes the first place, passing over a table of one part of the mine | A short table that repeats the word "resources", such as resources in stockpiles, outranked the statement itself at Essakane | Letting the merged ranking decide alone |
 | For a question about figures, the claims from tables are shown before the claims from prose | A reader asked for figures. Sentences that say where they are reported came first in a live answer | The model's order |
 | The expected section gets an extra ranking, and so do its tables for reserves and resources | The standard fixes the sections and requires these figures in tables | A strict section filter, or no use of the structure |
 | No re-ranking model for now | The target was passed without one, and it is another 2.3 GB model | `BAAI/bge-reranker-v2-m3`, to be tried if the final score is too low |
@@ -110,7 +110,9 @@ expected figure or fact (`says` in `eval/questions.yaml`). Any claim about anoth
 | Median time | 4.2 s | 2.5 s |
 | Cost of the 36 questions | $0.025 | $0.014 |
 
-The rules given to the model were changed after this grading: resources are answered from the statement table, the most direct claim comes first, and sentences that only say where figures are reported are left out. The 36 answers have not been graded again since, because the OpenRouter credit ran out.
+The rules given to the model were changed after this grading: resources are answered from the statement table, the most direct claim comes first, and sentences that only say where figures are reported are left out. The credit then ran out, so the new rules were measured with a free model.
+
+**GLM-5.3 on OpenRouter's free tier**, 18 December 2026, 38 development questions, the two about resources included, with the new rules: 36 right, 2 incomplete, 0 wrong, 6 of 6 unanswerable refused. 1.7 claims per answer, 2 second attempts, median 4.6 s, free. The two incomplete answers: Séguéla's "no reserves" written in French to an English question, which the grader does not accept; and the Fekola and Loulo-Gounkoto comparison, where the model twice gave the reserves of Loulo alone as those of Loulo-Gounkoto, the check removed the claim both times, and the answer said that nothing checked was found for Loulo-Gounkoto. That answer showed that the statement-table rule had picked the table of Loulo alone; the rule now passes over a table of one part of a mine, and Loulo-Gounkoto's first card is Table 1-2, the reserves of the whole mine. Free hosts may keep what is sent, so the data policy is opened for free models only.
 
 **Why the first grades were lower.** The expected answers were too narrow. For example, Essakane's solar plant was expected as 15 MW and
 the report says 14.92. All seven disputed grades, on four questions, were compared with the PDF pages, and the expected answers
