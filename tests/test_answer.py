@@ -187,3 +187,21 @@ def test_a_chosen_mine_counts_as_named():
     result = answer("What are the reserves?", [NEW], writer, REPORTS, Filters(mine="Demo"))
     assert "names no mine" not in writer.asked[0][-1]["content"]
     assert "Searched: Demo (2024-12-31)." in as_text(result, REPORTS)
+
+
+WHERE = C("demo-2024", 30, "Mineral Reserves are reported for the EMZ zone.", section=1)
+POINTER = {"text": "Demo's reserves are reported for the EMZ zone.", "card": "C1", "quotes": ["Mineral Reserves are reported for the EMZ zone."]}
+
+
+def test_for_a_question_about_figures_the_claims_from_tables_come_first():
+    result, _ = run("What are the reserves at Demo?", [WHERE, NEW], (True, [POINTER, GOOD | {"card": "C2"}]))
+    assert [c["card"]["page"] for c in result.claims] == [169, 30]
+
+
+def test_other_questions_keep_the_order_of_the_model():
+    plant = C("demo-2024", 60, "The plant treats 4,000 t/d.", section=17)
+    power = C("demo-2024", 61, "Power plant   33 MW", section=18, table="18-1")
+    first = {"text": "The plant at Demo treats 4,000 t/d.", "card": "C1", "quotes": ["The plant treats 4,000 t/d."]}
+    second = {"text": "Demo has a 33 MW power plant.", "card": "C2", "quotes": ["Power plant 33 MW"]}
+    result, _ = run("How is Demo powered?", [plant, power], (True, [first, second]))
+    assert [c["card"]["page"] for c in result.claims] == [60, 61]

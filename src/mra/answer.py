@@ -8,6 +8,7 @@ from typing import Protocol
 
 from .catalog import Report
 from .model import Reply
+from .retrieve import STATEMENTS
 from .understand import Filters, Understood, is_french, understand
 from .verify import kinds, problems
 
@@ -22,12 +23,12 @@ Rules for the text:
 1. Every number must be in the quotes, written with the same digits. Do not round, convert, add, subtract or compute percentages. "4,705 koz" must not become "4.7 Moz".
 2. Give the unit. Find it in the column titles of the table.
 3. Mineral resources and mineral reserves are different things. Use the word the card uses.
-4. If the question asks for total reserves, give the proven and probable total, with the tonnage, the grade and the contained metal. Reserves and resources are true at a date. If the title of the table gives one, copy the title as a quote and give that date in the text: it can differ from the date of the report.
+4. If the question asks for reserves or resources, answer with the statement table: for reserves the proven and probable total, for resources the measured, indicated and inferred figures as the table gives them, each with the tonnage, the grade and the contained metal. If the notes say whether the resources include the reserves, say so and quote it. Reserves and resources are true at a date. If the title of the table gives one, copy the title as a quote and give that date in the text: it can differ from the date of the report.
 5. If the text of the card says the figures are 100% of the mine or only a company's share, say so and quote it. Otherwise do not mention it.
 6. Section 1 is a summary. If a detailed section gives the same fact, use the detailed section. Do not repeat the same fact.
 7. When the question compares mines or reports, give one claim for each side, from its own card. Do not compute the difference.
 8. A report that says it has no mineral reserves, or that something was not decided, does answer the question. Quote it.
-9. Use at most five claims, and only those that answer the question. Do not add details that were not asked for.
+9. Use at most five claims, and only those that answer the question, the most direct first. A sentence that only says where figures are reported, or for which deposits, does not answer a question about figures: leave it out. Do not add details that were not asked for.
 
 Then set answered:
 - true if the claims answer what was asked.
@@ -122,6 +123,8 @@ def answer(question: str, cards: list[dict], writer: Writer, reports: list[Repor
             corrected, result.removed = _check(ask()["claims"], named, reports)
             passed += corrected
         result.claims = list({(c["text"], c["card"]["id"]): c for c in passed}.values())
+        if STATEMENTS & set(about.sections):  # figures were asked for: the claims from tables come first
+            result.claims.sort(key=lambda c: c["card"]["kind"] != "table")
         result.status = "answered" if result.claims else "unchecked"
         if result.claims and len(about.reports) > 1:
             result.nothing_for = [r for r in about.reports if r not in {c["card"]["report"] for c in result.claims}]
