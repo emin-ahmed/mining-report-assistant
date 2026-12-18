@@ -13,7 +13,7 @@ from .evaluate import grade, load_questions, summary, where_found
 from .index import URL, load
 from .model import DEFAULT, MODELS, ModelError, OpenRouter, OutOfCredit
 from .quality import problems
-from .retrieve import find_cards
+from .retrieve import find_cards, passages_per_report
 from .understand import Filters
 
 
@@ -107,7 +107,7 @@ def cmd_serve(args) -> int:
     if not WEB.exists():
         print("The page is not built yet: cd web && npm install && npm run build", file=sys.stderr)
     print(f"Ready: http://localhost:{args.port}  (Ctrl+C to stop)", file=sys.stderr)
-    uvicorn.run(create_app(find, lru_cache(lambda: OpenRouter(args.model)), reports), host="127.0.0.1", port=args.port, log_level="warning")
+    uvicorn.run(create_app(find, lru_cache(lambda: OpenRouter(args.model)), reports, passages_per_report(client)), host="127.0.0.1", port=args.port, log_level="warning")
     return 0
 
 

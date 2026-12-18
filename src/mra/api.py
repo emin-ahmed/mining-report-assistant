@@ -16,6 +16,7 @@ from .answer import Answer, Writer, answer, basis, claim_text, notes
 from .catalog import ROOT, Report, latest_editions
 from .model import ModelError, OutOfCredit
 from .page import boxes, find_quote, read_words, render
+from .retrieve import searched_reports
 from .understand import Filters, is_french
 
 WEB = ROOT / "web" / "dist"
@@ -64,12 +65,21 @@ class Claim(BaseModel):
     marks: list[Mark]
 
 
+class Searched(BaseModel):
+    """What was searched, out of everything there is."""
+    reports: list[str]
+    passages: int
+    all_reports: int
+    all_passages: int
+
+
 class AnswerOut(BaseModel):
     status: Literal["answered", "not found", "unchecked"]
     language: Literal["en", "fr"]
     claims: list[Claim]
     notes: list[str]
     look_at: list[Source]  # when no claim passed the checks: the pages to read instead
+    searched: Searched
     model: str
     seconds: float
 
@@ -102,16 +112,19 @@ def _marks(claim: dict, pdf: Path) -> list[Mark]:
     return found
 
 
-def _out(result: Answer, reports: list[Report]) -> AnswerOut:
-    pdf = {r.id: r.pdf for r in reports}
+def _out(result: Answer, reports: list[Report], filters: Filters, sizes: dict[str, int]) -> AnswerOut:
+    pdf, looked_in = {r.id: r.pdf for r in reports}, searched_reports(result.about, reports, filters)
     return AnswerOut(
         status=result.status, language="fr" if is_french(result.question) else "en", model=result.model, seconds=round(result.seconds, 1),
         claims=[Claim(text=claim_text(c, result.question), quotes=[" ".join(q.split()) for q in c["quotes"]], note=basis(c, reports),
                       source=_source(c["card"]), marks=_marks(c, pdf[c["card"]["report"]])) for c in result.claims],
+        searched=Searched(reports=looked_in, passages=sum(sizes.get(r, 0) for r in looked_in), all_reports=len(reports), all_passages=sum(sizes.values())),
         notes=notes(result, reports), look_at=[_source(c) for c in result.cards[:3]] if result.status == "unchecked" else [])
 
 
-def create_app(find: Callable[[str, Filters], list[dict]], writer: Callable[[], Writer], reports: list[Report], web: Path = WEB) -> FastAPI:
+def create_app(find: Callable[[str, Filters], list[dict]], writer: Callable[[], Writer], reports: list[Report], sizes: dict[str, int],
+               web: Path = WEB) -> FastAPI:
+    """`sizes` is the number of passages of each report."""
     app, by_id, latest = FastAPI(title="Mining report assistant"), {r.id: r for r in reports}, latest_editions(reports)
     # A web page elsewhere can point its own name at this computer. Only requests made to this computer by name are served.
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
@@ -129,7 +142,7 @@ def create_app(find: Callable[[str, Filters], list[dict]], writer: Callable[[], 
             raise HTTPException(422, f"There is no report on a mine in {asked.country}.")
         filters = Filters(asked.mine, asked.country, asked.year)
         try:
-            return _out(answer(asked.question, find(asked.question, filters), writer(), reports, filters), reports)
+            return _out(answer(asked.question, find(asked.question, filters), writer(), reports, filters), reports, filters, sizes)
         except OutOfCredit as error:
             raise HTTPException(503, str(error)) from error
         except ModelError as error:

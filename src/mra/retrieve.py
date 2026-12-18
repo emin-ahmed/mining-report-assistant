@@ -2,10 +2,10 @@
 
 from qdrant_client import QdrantClient, models
 
-from .catalog import Report
+from .catalog import Report, latest_editions
 from .index import COLLECTION, Model
 from .keywords import question_vector
-from .understand import Filters, understand
+from .understand import Filters, Understood, understand
 
 CANDIDATES = 50  # how many passages each ranking puts forward
 STATEMENTS = {14, 15}  # resources and reserves: the standard requires these figures in a table
@@ -27,6 +27,18 @@ def find_cards(client: QdrantClient, model: Model, question: str, reports: list[
     each = [search(client, model, question, report=r, limit=limit, only=only, sections=about.sections) for r in chosen]
     in_turn = [cards[place] for place in range(limit) for cards in each if place < len(cards)]
     return in_turn[:limit]
+
+
+def searched_reports(about: Understood, reports: list[Report], filters: Filters = Filters()) -> list[str]:
+    """The reports that find_cards looks in for this question."""
+    if about.reports or about.left_out:
+        return about.reports
+    latest = latest_editions(reports)
+    return [r.id for r in reports if about.country in (None, r.country) and (filters.allow(r) if filters.year else r.id in latest)]
+
+
+def passages_per_report(client: QdrantClient) -> dict[str, int]:
+    return {str(hit.value): hit.count for hit in client.facet(COLLECTION, key="report", limit=1000).hits}
 
 
 def search(client: QdrantClient, model: Model, question: str, mine: str | None = None, country: str | None = None,

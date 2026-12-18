@@ -16,6 +16,7 @@ REPORTS = [R("demo-2019", "Demo", "Mali", "2019-10-31"), R("demo-2024", "Demo", 
 CARD = {"id": "else-2020-p0012-01", "report": "else-2020", "mine": "Else", "country": "Ghana", "operator": "Operator", "effective_date": "2020-01-01",
         "kind": "table", "section": 15, "section_title": "Mineral reserve estimates", "subsection": None, "subsection_title": None,
         "table_printed": "15-3", "page": 12, "page_end": 13, "text": "Mineral Reserves\nTotal reserves   900 koz"}
+SIZES = {"demo-2019": 300, "demo-2024": 500, "else-2020": 200}  # passages in each report
 CLAIM = {"text": "Else has reserves of 900 koz.", "card": "C1", "quotes": ["Total reserves 900 koz"]}
 
 
@@ -45,7 +46,7 @@ def client(monkeypatch):
             if isinstance(cards, Exception):
                 raise cards
             return list(cards)
-        test = TestClient(api.create_app(find, lambda: FakeWriter(reply), REPORTS), base_url="http://localhost")
+        test = TestClient(api.create_app(find, lambda: FakeWriter(reply), REPORTS, SIZES), base_url="http://localhost")
         test.asked = asked
         return test
     return start
@@ -128,3 +129,16 @@ def test_a_page_outside_the_collection_is_not_served(client, path):
 
 def test_another_website_cannot_use_the_server_under_its_own_name(client):
     assert client().get("/api/reports", headers={"host": "evil.example"}).status_code == 400
+
+
+@pytest.mark.parametrize("question, filters, reports, passages", [
+    ("What are the reserves at Else?", {}, ["else-2020"], 200),  # the question names a mine: only its report is searched
+    ("How did the reserves of Demo change?", {}, ["demo-2019", "demo-2024"], 800),
+    ("Which mines use solar power?", {}, ["demo-2024", "else-2020"], 700),  # every mine, in its newest report
+    ("Which mines in Ghana use solar power?", {}, ["else-2020"], 200),
+    ("Which mines use solar power?", {"year": 2019}, ["demo-2019"], 300),
+    ("What are the reserves at Else?", {"mine": "Demo"}, [], 0),
+])
+def test_the_answer_says_truly_what_was_searched(client, question, filters, reports, passages):
+    searched = ask(client({"answered": False, "claims": []}), question, **filters).json()["searched"]
+    assert searched == {"reports": reports, "passages": passages, "all_reports": 3, "all_passages": 1000}
