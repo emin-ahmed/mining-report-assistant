@@ -1,6 +1,6 @@
 # Mining report assistant
 
-Ask a question about an African mine and get an answer from its public technical report, with the report and page.
+Ask a question about Africa's mines. The tool searches 13,720 pages of public technical reports, answers, and shows the page the answer comes from. You do not need to know which report holds it.
 
 ![The answer on the left, and the page of the report with the quoted words marked on the right](docs/screenshot.png)
 

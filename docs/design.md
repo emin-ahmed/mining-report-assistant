@@ -55,7 +55,9 @@ question -> mine, edition, section -> filtered hybrid search -> a share for each
 | A server and a separate page | Another program, such as a mine's own website, can use the server without the page | Streamlit, quicker to write, but the page and the program are one |
 | The page of the report is shown beside the answer, with the quoted words marked | The checks prove where a figure comes from, not that the sentence describes it well. The reader must be able to judge in seconds | A link to the PDF |
 | The place of a quote is found again in the PDF, not asked from the model | It cannot be invented. All 163 quotes of the development answers were located | Coordinates given by the model |
-| Filters are strict, and the answer says what they leave out | A question about Fekola with the filter on Chirano must not be answered with Chirano's figures | Letting the question override the filter |
+| The page has one question box and no choice of mine or report | Finding the right report is the work of the search. The mine, country and year are read from the question | Lists to choose from, which were built first and then removed |
+| The page says how many passages were searched, and in which reports | A question that names a mine is searched in that mine's report only, and the reader should know | Always announcing the size of the whole collection |
+| Filters remain in the server and the command line. They are strict, and the answer says what they leave out | A question about Fekola with the filter on Chirano must not be answered with Chirano's figures | Letting the question override the filter |
 | The server listens on this computer only, under its own names only | It has no accounts, and each question costs a little money | Opening it to the network |
 | Only hosts that do not keep or train on the data | A habit worth having, even though these reports are public | Any host |
 
@@ -147,6 +149,7 @@ Reading maps and charts, agents, user accounts and online hosting.
 - The topic list is written by hand in English and French. A question with unusual words gets no section preference.
 - A mine that is not in the collection is not noticed by the search. The answer step refuses, and lists the mines it covers.
 - The checks prove where a figure comes from. They do not prove that the sentence describes it well: two percentages of one sentence can be swapped.
+- A question that asks for a list, such as "which mines use solar power?", gets an incomplete one. Only the 8 best passages are read: a trial found Guelb Moghrein and Fekola, and missed Essakane and Kibali. The page warns that other mines may match. Finding one mine in the whole collection works in the two trials made so far.
 - A table of one pit or one deposit can still be given as the whole mine, when the name of the mine is not made of its parts. The title of the table is usually quoted, which lets the reader see it.
 - A mistake printed in a report is repeated. Table 15-25 of Loulo-Gounkoto is titled "Open Pit" but also counts the underground mines.
 - The same question can be worded a little differently from one day to the next, because OpenRouter chooses the host.
