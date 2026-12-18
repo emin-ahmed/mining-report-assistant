@@ -2,7 +2,22 @@
 
 Ask a question about an African mine and get an answer from its public technical report, with the report and page.
 
-**Status:** in development. Reading, searching and answering with checked citations work, in English and French. The demo and the final score, on questions kept aside, are next.
+![The answer on the left, and the page of the report with the quoted words marked on the right](docs/screenshot.png)
+
+**Why it can be trusted.** A language model writes the answer, but it never has the last word. Code checks that every quote is in the report and that every number is in a quote. A claim that fails is removed. When the reports do not hold the answer, the tool says so. The quoted words are marked on the page, so a reader can check them in seconds.
+
+**Status:** working, in English and French. The final score, on 24 questions kept aside and never used while building, is next. How quality is measured, and what the checks still miss, is in [docs/design.md](docs/design.md).
+
+## Built with
+
+| Part | Technology |
+|---|---|
+| Reading the PDFs | Python, Poppler |
+| Search | Qdrant, with `BAAI/bge-m3` for meaning and BM25 for keywords. Both run on your machine |
+| Writing | DeepSeek V4.1 Flash, an open-weight model, through OpenRouter |
+| Server | FastAPI |
+| Page | React, TypeScript, Vite |
+| Checks | pytest, Vitest, GitHub Actions |
 
 ## Reports
 
@@ -26,7 +41,7 @@ The reports belong to the companies that published them. This repository holds l
 
 ## Run it
 
-Needs [uv](https://docs.astral.sh/uv/), Docker, `curl`, and Poppler (`sudo apt install poppler-utils`). An NVIDIA card with 6 GB makes loading much faster but is not required.
+Needs [uv](https://docs.astral.sh/uv/), Docker, Node 22 or newer, `curl`, and Poppler (`sudo apt install poppler-utils`). An NVIDIA card with 6 GB makes loading much faster but is not required.
 
 ```bash
 uv run mra fetch                     # download the reports and check each file
@@ -34,6 +49,13 @@ uv run mra build                     # split them into passages and check the re
 uv run mra show essakane-2023 198    # print what was read from one PDF page
 docker compose up -d                 # start the Qdrant database, reachable from this machine only
 uv run mra load                      # load the passages. Running it again adds only what changed
+(cd web && npm ci && npm run build)  # build the page
+uv run mra serve                     # open http://localhost:8000
+```
+
+Everything also works from the command line:
+
+```bash
 uv run mra search "How did Tasiast reserves change between 2019 and 2024?"
 uv run mra search "Quelles sont les réserves de Fekola ?"
 uv run mra ask "What are the reserves at Tasiast?"   # needs an OpenRouter key, see below
@@ -41,8 +63,11 @@ uv run mra eval                      # score the search on the development quest
 uv run mra eval-answers              # write and grade an answer to each of them. Costs a few cents
 uv run python eval/forge.py           # damage good claims on purpose, and count how many are refused
 uv run pytest
+(cd web && npm test)
 ```
 
-`mra ask` sends the question and the 8 passages found to an open-weight model through [OpenRouter](https://openrouter.ai). Put `OPENROUTER_API_KEY=your-key` in a file named `.env`, which git ignores. Everything else runs on your machine.
+To work on the page, run `npm run dev` in `web/` beside `uv run mra serve`. Other programs can use the server too: its three addresses are described at `http://localhost:8000/docs`.
+
+Each question, with the 8 passages found for it, is sent to an open-weight model through [OpenRouter](https://openrouter.ai). Put `OPENROUTER_API_KEY=your-key` in a file named `.env`, which git ignores. Everything else runs on your machine.
 
 The design and its reasons are in [docs/design.md](docs/design.md).

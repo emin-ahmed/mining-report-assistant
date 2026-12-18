@@ -18,6 +18,8 @@ question -> mine, edition, section -> filtered hybrid search -> a share for each
      open-weight model writes claims, each with a passage ID and an exact quote
                                      |
      code checks every quote and number -> answer with report and page, or "not in the reports"
+                                     |
+     FastAPI server -> React page: the answer beside the page of the report, quoted words marked
 ```
 
 ## Decisions
@@ -50,6 +52,11 @@ question -> mine, edition, section -> filtered hybrid search -> a share for each
 | The date of the figures comes from the title of the table | Tasiast's October 2019 report gives reserves of 31 December 2018 | The date of the report only |
 | In French answers, numbers are rewritten after the check: `102,831` becomes `102 831` | A French reader takes `102,831` for a little over one hundred | Keeping the English form |
 | DeepSeek V4.1 Flash writes the answers | As accurate as Qwen on our questions, with shorter answers and no second attempt needed | `qwen4-35b-a3b`, cheaper and faster. Mistral Large 4.0 was dropped after three trial questions: about ten times the price and a licence with a restriction |
+| A server and a separate page | Another program, such as a mine's own website, can use the server without the page | Streamlit, quicker to write, but the page and the program are one |
+| The page of the report is shown beside the answer, with the quoted words marked | The checks prove where a figure comes from, not that the sentence describes it well. The reader must be able to judge in seconds | A link to the PDF |
+| The place of a quote is found again in the PDF, not asked from the model | It cannot be invented. All 163 quotes of the development answers were located | Coordinates given by the model |
+| Filters are strict, and the answer says what they leave out | A question about Fekola with the filter on Chirano must not be answered with Chirano's figures | Letting the question override the filter |
+| The server listens on this computer only, under its own names only | It has no accounts, and each question costs a little money | Opening it to the network |
 | Only hosts that do not keep or train on the data | A habit worth having, even though these reports are public | Any host |
 
 ## Measured search quality
@@ -116,12 +123,16 @@ any model was scored, and have not changed since.
 | Two figures of a sentence swapped, with different units | 7 of 7 |
 | Two other figures swapped | 202 of 339 |
 
-The last rules were added because of this test: at first, only 4 of 49 swaps were refused. What still passes is mostly parts of dates
+One kind of mistake was missed by this test and seen later in a live answer: the reserves of Loulo alone, 43.77 Mt, given as those of
+Loulo-Gounkoto, 66.97 Mt. Every figure was on the page. A rule now refuses a table of one part when the sentence names the whole mine.
+It refuses that answer, and none of the 98 good claims.
+
+The order and unit rules were added because of this test: at first, only 4 of 49 swaps were refused. What still passes is mostly parts of dates
 that change places, and two figures with the same unit in one sentence.
 
 ## Out of scope for the first version
 
-Reading maps and charts, agents, and online hosting.
+Reading maps and charts, agents, user accounts and online hosting.
 
 ## Known limits
 
@@ -136,5 +147,6 @@ Reading maps and charts, agents, and online hosting.
 - The topic list is written by hand in English and French. A question with unusual words gets no section preference.
 - A mine that is not in the collection is not noticed by the search. The answer step refuses, and lists the mines it covers.
 - The checks prove where a figure comes from. They do not prove that the sentence describes it well: two percentages of one sentence can be swapped.
+- A table of one pit or one deposit can still be given as the whole mine, when the name of the mine is not made of its parts. The title of the table is usually quoted, which lets the reader see it.
 - A mistake printed in a report is repeated. Table 15-25 of Loulo-Gounkoto is titled "Open Pit" but also counts the underground mines.
 - The same question can be worded a little differently from one day to the next, because OpenRouter chooses the host.
