@@ -140,6 +140,7 @@ def _database():
     from qdrant_client import QdrantClient
 
     from .embed import Embedder
+    print("Starting the search model. This takes a few seconds...", file=sys.stderr)
     return QdrantClient(URL), Embedder()
 
 
