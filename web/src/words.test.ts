@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import type { Claim, Searched, Source } from "./api";
-import { citation, day, firstPage, fromAddress, place, precise, searchedText, toAddress } from "./words";
+import type { Answer, Claim, Searched, Source } from "./api";
+import { answerText, clampPane, remember, day, firstPage, fromAddress, place, precise, searchedText, toAddress } from "./words";
 
 const SOURCE: Source = { report: "Demo-2024", mine: "Demo", effective_date: "2024-12-31", table: "15-1", page: 169, page_end: 169, section: 15, section_title: "Mineral reserve estimates" };
 
@@ -32,9 +32,13 @@ describe("source", () => {
     expect(day("2024-12-31", "en")).toBe("31 December 2024");
     expect(day("2024-12-31", "fr")).toBe("31 décembre 2024");
   });
-  test("can be copied with the sentence", () => {
-    const claim: Claim = { text: "Reserves are 4,705 koz.", quotes: [], note: "Figures are a 90% share", source: SOURCE, marks: [] };
-    expect(citation(claim, "en")).toBe("Reserves are 4,705 koz. (Demo, technical report effective 31 December 2024, Table 15-1, PDF page 169. Figures are a 90% share.)");
+  test("the whole answer can be copied with its sources", () => {
+    const one: Claim = { text: "Reserves are 4,705 koz.", quotes: [], note: "Figures are a 90% share", source: SOURCE, marks: [] };
+    const two: Claim = { ...one, text: "Else has 900 koz.", note: null, source: { ...SOURCE, report: "Else-2020", mine: "Else", table: "15-3", page: 12, page_end: 12 } };
+    const answer = (claims: Claim[]): Answer => ({ status: "answered", language: "en", claims, notes: [], look_at: [], searched: { reports: [], passages: 0, all_reports: 39, all_passages: 0 }, model: "m", seconds: 1 });
+    expect(answerText(answer([one]), "en")).toBe("Reserves are 4,705 koz.\nSource: Demo, technical report effective 31 December 2024, Table 15-1, PDF page 169. Figures are a 90% share.");
+    expect(answerText(answer([one, two]), "en")).toBe("Reserves are 4,705 koz. [1] Else has 900 koz. [2]\n[1] Demo, technical report effective 31 December 2024, Table 15-1, PDF page 169. Figures are a 90% share.\n[2] Else, technical report effective 31 December 2024, Table 15-3, PDF page 12.");
+    expect(answerText({ ...answer([]), status: "not found", notes: ["I did not find this in the reports."] }, "en")).toBe("I did not find this in the reports.");
   });
 });
 
@@ -56,4 +60,23 @@ test("the address keeps the question", () => {
   expect(fromAddress(toAddress("Réserves & or ?"))).toBe("Réserves & or ?");
   expect(toAddress("")).toBe("");
   expect(fromAddress("")).toBe("");
+});
+
+describe("earlier questions", () => {
+  const item = (question: string, asked = "2026-12-18T10:00:00Z") => ({ question, asked, answer: {} as Answer });
+  test("the newest comes first, and a question asked again is kept once", () => {
+    const history = remember([item("a"), item("b")], item("c"));
+    expect(history.map((h) => h.question)).toEqual(["c", "a", "b"]);
+    expect(remember(history, item("b", "later")).map((h) => [h.question, h.asked][h.question === "b" ? 1 : 0])).toEqual(["later", "c", "a"]);
+  });
+  test("only the last ten are kept", () => {
+    const many = Array.from({ length: 12 }, (_, n) => item(String(n))).reduce((h, i) => remember(h, i), [] as ReturnType<typeof item>[]);
+    expect(many).toHaveLength(10);
+  });
+});
+
+test("the desk can take between a fifth and three fifths of the screen", () => {
+  expect(clampPane(0.05)).toBe(0.22);
+  expect(clampPane(0.9)).toBe(0.6);
+  expect(clampPane(1 / 3)).toBeCloseTo(1 / 3);
 });

@@ -1,4 +1,4 @@
-import type { Claim, Language, Searched, Source } from "./api";
+import type { Answer, Claim, Language, Searched, Source } from "./api";
 
 export const day = (date: string, language: Language) =>
   new Intl.DateTimeFormat(language === "fr" ? "fr-FR" : "en-GB", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
@@ -15,12 +15,28 @@ export function precise({ source, quotes, marks }: Claim): Source {
   return pages.length && quotes.every((_, n) => marks.some((m) => m.quote === n)) ? { ...source, page: Math.min(...pages), page_end: Math.max(...pages) } : source;
 }
 
-/** The sentence with its source, ready to paste into a report. */
-export function citation(claim: Claim, language: Language) {
-  const { text, note } = claim, source = precise(claim);
+/** One source, written in full, ready to paste into a report. */
+export function sourceText(claim: Claim, language: Language) {
+  const { note } = claim, source = precise(claim);
   const report = language === "fr" ? "rapport technique en date du" : "technical report effective";
-  return `${text} (${source.mine}, ${report} ${day(source.effective_date, language)}, ${place(source, language)}${note ? `. ${note}.` : ""})`;
+  return `${source.mine}, ${report} ${day(source.effective_date, language)}, ${place(source, language)}.${note ? ` ${note}.` : ""}`;
 }
+
+/** The whole answer as text: the sentences, then the sources. Several sources are numbered. */
+export function answerText({ claims, notes }: Answer, language: Language) {
+  const several = claims.length > 1;
+  const sentences = claims.map((c, n) => (several ? `${c.text} [${n + 1}]` : c.text));
+  const sources = claims.map((c, n) => `${several ? `[${n + 1}] ` : language === "fr" ? "Source : " : "Source: "}${sourceText(c, language)}`);
+  return [[...sentences, ...(claims.length ? [] : notes)].join(" "), ...sources].join("\n");
+}
+
+/** The earlier questions of this browser: the newest first, a question asked again kept once, ten at most. */
+export type Remembered = { question: string; asked: string; answer: Answer };
+export const remember = (history: Remembered[], item: Remembered, keep = 10) =>
+  [item, ...history.filter((h) => h.question !== item.question)].slice(0, keep);
+
+/** How much of the screen the desk takes, between a fifth and three fifths. */
+export const clampPane = (fraction: number) => Math.min(0.6, Math.max(0.22, fraction));
 
 export const firstPage = (claim: Claim) => claim.marks[0]?.page ?? claim.source.page;
 
