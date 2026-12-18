@@ -43,7 +43,14 @@ question -> mine, edition, section -> filtered hybrid search -> a share for each
 | The newest report of a mine is the default | Older figures are out of date, and look just as convincing | Mixing editions |
 | Compare our tables with each report's own list of tables | It is evidence we did not produce ourselves. It exposed 17 tables hidden by a broken font. | Counting only what we found |
 | Mark raised digits as `^` | `14.47` with footnote 4 otherwise reads `14.474` | Plain text alone |
-| Citations checked by code | A model can invent a quote, and code can detect it | Trusting the model |
+| Citations checked by code | A model can invent a quote, and code can detect it | Trusting the model, or asking a second model, which can be wrong too |
+| The model returns claims in a fixed form: card, quotes, sentence | Code can only check what it can find | Free text with page numbers in it |
+| A failed claim is sent back once, with the reason, then removed | Most failures are copying slips, and the model can repair them | Showing it with a warning |
+| Our code, not the model, writes the mine, date, table and page | The model cannot get them wrong | Asking the model for the source |
+| The date of the figures comes from the title of the table | Tasiast's October 2019 report gives reserves of 31 December 2018 | The date of the report only |
+| In French answers, numbers are rewritten after the check: `102,831` becomes `102 831` | A French reader takes `102,831` for a little over one hundred | Keeping the English form |
+| DeepSeek V4.1 Flash writes the answers | As accurate as Qwen on our questions, with shorter answers and no second attempt needed | `qwen4-35b-a3b`, cheaper and faster. Mistral Large 4.0 was dropped after three trial questions: about ten times the price and a licence with a restriction |
+| Only hosts that do not keep or train on the data | A habit worth having, even though these reports are public | Any host |
 
 ## Measured search quality
 
@@ -72,6 +79,46 @@ is now in the top 8 for all 31 mines, in English and in French. Before, it was 2
 
 Loading all 24,893 cards took 11 minutes on an RTX 3050. A second load added none. A search takes about 0.1 second.
 
+## Measured answer quality
+
+36 development questions, 6 of them without an answer in the reports. An answer is right if it cites the right report and says every
+expected figure or fact (`says` in `eval/questions.yaml`). Any claim about another mine makes it wrong.
+
+| | DeepSeek V4.1 Flash | Qwen4 35B |
+|---|---|---|
+| Right, graded automatically at first | 33 | 32 |
+| Right, after comparing the disputed answers with the PDFs | 36 | 36 |
+| Unanswerable questions refused | 6 of 6 | 6 of 6 |
+| Answers about the wrong mine | 0 | 0 |
+| Claims per answer | 1.4 | 1.8 |
+| Questions that needed a second attempt | 0 | 2 |
+| Median time | 4.2 s | 2.5 s |
+| Cost of the 36 questions | $0.025 | $0.014 |
+
+**Why the first grades were lower.** The expected answers were too narrow. For example, Essakane's solar plant was expected as 15 MW and
+the report says 14.92. All seven disputed grades, on four questions, were compared with the PDF pages, and the expected answers
+were widened. This is allowed on development questions only. The expected answers of the held-back questions were written before
+any model was scored, and have not changed since.
+
+### Trying to fool the checks
+
+`eval/forge.py` damages the 98 good claims of both models on purpose and counts how many are refused. No good claim was refused.
+
+| Forgery | Refused |
+|---|---|
+| One digit changed in the sentence | 90 of 90 |
+| One digit changed in each quote | 92 of 92 |
+| Quote said to come from another report | 98 of 98 |
+| Another mine named | 97 of 97 |
+| Reserves called resources | 37 of 37 |
+| Real figure from elsewhere on the same card | 83 of 86 |
+| Two figures of one table row swapped | 70 of 92 |
+| Two figures of a sentence swapped, with different units | 7 of 7 |
+| Two other figures swapped | 202 of 339 |
+
+The last rules were added because of this test: at first, only 4 of 49 swaps were refused. What still passes is mostly parts of dates
+that change places, and two figures with the same unit in one sentence.
+
 ## Out of scope for the first version
 
 Reading maps and charts, agents, and online hosting.
@@ -87,4 +134,7 @@ Reading maps and charts, agents, and online hosting.
 - A report can hold old figures beside current ones. Ity's 2019 report has a table of "prior" 2018 reserves. The current table now ranks first, but the old one is still among the results.
 - Reference lists (section 27) contain French titles, so they attract French questions.
 - The topic list is written by hand in English and French. A question with unusual words gets no section preference.
-- A mine that is not in the collection is not noticed by the search. The answer step must say so.
+- A mine that is not in the collection is not noticed by the search. The answer step refuses, and lists the mines it covers.
+- The checks prove where a figure comes from. They do not prove that the sentence describes it well: two percentages of one sentence can be swapped.
+- A mistake printed in a report is repeated. Table 15-25 of Loulo-Gounkoto is titled "Open Pit" but also counts the underground mines.
+- The same question can be worded a little differently from one day to the next, because OpenRouter chooses the host.

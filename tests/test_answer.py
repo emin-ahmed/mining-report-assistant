@@ -121,6 +121,13 @@ def test_the_text_gives_mine_date_table_page_quote_and_basis():
         assert part in text
 
 
+def test_the_basis_is_only_given_for_reserves_and_resources():
+    card = C("else-2020", 4, "The royalty rate is 4%.", section=4)
+    claim = {"text": "Else pays a royalty of 4%.", "card": "C1", "quotes": ["The royalty rate is 4%."]}
+    result, _ = run("What royalty does Else pay?", [card], (True, [claim]))
+    assert "90% share" not in as_text(result, REPORTS)
+
+
 def reply(content='{"answered": true, "claims": []}', **more):
     return {"choices": [{"message": {"content": content}, "finish_reason": "stop"} | more], "usage": {"cost": 0.002}, "provider": "P"}
 

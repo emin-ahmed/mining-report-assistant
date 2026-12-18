@@ -9,7 +9,7 @@ from typing import Protocol
 from .catalog import Report
 from .model import Reply
 from .understand import is_french, understand
-from .verify import problems
+from .verify import kinds, problems
 
 RULES = """You answer questions about African mines for mining engineers. You use only the cards given with the question, which are extracts from public technical reports.
 
@@ -147,7 +147,7 @@ def as_text(result: Answer, reports: list[Report]) -> str:
         for claim in result.claims:
             lines += [f"- {french_numbers(claim['text']) if say is FRENCH else claim['text']}", f"    {source(claim['card'])}"]
             lines += [f'    "{" ".join(quote.split())}"' for quote in claim["quotes"]]
-            if basis := by_id[claim["card"]["report"]].basis:
+            if (basis := by_id[claim["card"]["report"]].basis) and kinds(claim["text"]):
                 lines.append(f"    Note: {basis}.")
         for report in (by_id[r] for r in result.nothing_for):
             lines.append(say["nothing for"].format(f"{report.mine} ({report.effective_date})"))

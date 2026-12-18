@@ -7,9 +7,8 @@ from dataclasses import dataclass
 from .catalog import ROOT
 
 URL = "https://openrouter.ai/api/v1"
-# Both the code and the weights of the first two are open (MIT and Apache 2.0). The weights of the third are public, but
-# its licence forbids reselling it as a service, so it is here for comparison.
-MODELS = {"deepseek": "deepseek/deepseek-v4.1-flash-1017", "qwen": "qwen/qwen4-35b-a3b", "mistral": "mistralai/mistral-large-4-0"}
+# Open-weight models, licensed MIT and Apache 2.0. The comparison is in docs/design.md.
+MODELS = {"deepseek": "deepseek/deepseek-v4.1-flash-1017", "qwen": "qwen/qwen4-35b-a3b"}
 DEFAULT = "deepseek"
 LONGEST_REPLY = 6_000  # tokens, the model's own thinking included. OpenRouter sets aside the price of all of them
 TEXT = {"type": "string"}

@@ -77,6 +77,34 @@ def test_a_converted_number_is_rejected():
     assert check("Reserves are 4.705 Moz.", TOTAL)
 
 
+def test_two_true_figures_may_not_be_swapped():
+    assert "order" in check("Reserves are 4,705 kt at 1.42 g/t for 102,831 koz.", TOTAL)[0]
+
+
+@pytest.mark.parametrize("claim, quote", [
+    ("It treats 10.0 Mt/a of primary ore with 30% oxide.", "Primary plus 30% oxide Mt/a 10.0"),  # 30 is in the name of the row
+    ("It gives 10.5% under Tier 1.", "Tier 1: 10.5% of all production"),
+    ("Reserves are 48.9 Mt at 1.31 g/t for 2,068 koz, of which 7.2 Mt at 0.67 g/t for 155 koz are proven.",
+     "Total Reserve 7.2 0.67 155 41.7 1.43 1,913 48.9 1.31 2,068"),  # the total first
+])
+def test_figures_may_be_told_in_another_order_when_they_keep_their_unit(claim, quote):
+    assert check(claim, quote, text=quote) == []
+
+
+LINE = "construction of 33 km of 225 kV line for 12 months"
+
+
+def test_a_figure_keeps_its_unit():
+    assert check("The line is 33 km long at 225 kV.", LINE, text=LINE, kind="prose") == []
+    assert "unit" in check("The line is 225 km long at 33 kV.", LINE, text=LINE, kind="prose")[0]
+    assert check("La ligne de 33 km est construite en 12 mois.", LINE, text=LINE, kind="prose") == []
+    assert check("The line takes 12 years.", LINE, text=LINE, kind="prose")
+
+
+def test_a_unit_that_is_only_in_the_column_title_is_not_judged():
+    assert check("Reserves are 102,831 kt at 1.42 g/t.", TOTAL) == []
+
+
 def test_a_quote_may_not_cut_a_number():
     assert check("Reserves are 705 koz.", "Proven and Probable 102,831 1.42 4,70")
     assert check("Reserves are 831 kt.", "831 1.42 4,705")
@@ -98,6 +126,8 @@ def test_several_quotes_support_one_claim():
 def test_the_date_of_the_report_needs_no_quote():
     assert check("At 31 December 2024, reserves were 4,705 koz.", TOTAL) == []
     assert check("Au 31 décembre 2024, les réserves étaient de 4 705 koz.", TOTAL) == []
+    assert check("The report effective 2024-12-31 gives reserves of 4,705 koz.", TOTAL) == []
+    assert check("The report effective 2023-12-31 gives reserves of 4,705 koz.", TOTAL)
     assert check("In 2023, reserves were 4,705 koz.", TOTAL)
 
 

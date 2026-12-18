@@ -121,7 +121,8 @@ def cmd_eval_answers(args) -> int:
             result, verdict = None, f"error: {error}"
         rows.append({"id": question["id"], "kind": question["kind"], "grade": verdict, "expected": question["answer"]} | (
             {"status": result.status, "shown": as_text(result, reports), "cost": result.cost, "seconds": round(result.seconds, 1),
-             "calls": result.calls, "first_failures": result.first_failures, "removed": result.removed} if result else {}))
+             "calls": result.calls,
+             "claims": [{"text": c["text"], "quotes": c["quotes"], "card": c["card"]["id"]} for c in result.claims], "first_failures": result.first_failures, "removed": result.removed} if result else {}))
         print(f"{question['id']:24} {verdict}", flush=True)
     done = [r for r in rows if "cost" in r]
     if not done:

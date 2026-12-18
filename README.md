@@ -2,7 +2,7 @@
 
 Ask a question about an African mine and get an answer from its public technical report, with the report and page.
 
-**Status:** in development. Reading, searching and answering with checked citations work, in English and French. The choice of language model and the final score are next.
+**Status:** in development. Reading, searching and answering with checked citations work, in English and French. The demo and the final score, on questions kept aside, are next.
 
 ## Reports
 
@@ -39,6 +39,7 @@ uv run mra search "Quelles sont les réserves de Fekola ?"
 uv run mra ask "What are the reserves at Tasiast?"   # needs an OpenRouter key, see below
 uv run mra eval                      # score the search on the development questions
 uv run mra eval-answers              # write and grade an answer to each of them. Costs a few cents
+uv run python eval/forge.py           # damage good claims on purpose, and count how many are refused
 uv run pytest
 ```
 

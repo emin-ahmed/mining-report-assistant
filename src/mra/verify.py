@@ -11,6 +11,11 @@ from .understand import flat, mines_named
 
 GROUPED = re.compile(r"(?<![\d.,])\d{1,3}(?:,\d{3})+(?!\d)|(?<![\d.,])\d{1,3}(?: \d{3})+(?![\d])")
 NUMBER = re.compile(r"(?<![a-z\d.,])\d+(?:[.,]\d+)?")
+ROW = re.compile(r"\d[\d.,]*(?: \d[\d.,]*)+")  # figures with nothing between them: a row of a table
+UNITS = {alias: names.split()[0] for names in (
+    "% percent pourcent", "km kilometres kilometers", "m metres meters", "mm", "kv", "mw mwe", "oz ounces onces", "koz", "moz",
+    "t tonnes", "kt", "mt", "mtpa mt/a", "g/t", "months mois month", "years ans year an", "days jours", "hours heures") for alias in names.split()}
+WITH_UNIT = re.compile(rf"(?<![a-z\d.,])(\d+(?:[.,]\d+)?)[ -]?({'|'.join(sorted(map(re.escape, UNITS), key=len, reverse=True))})(?![\w/])")
 WORDS = {w: Decimal(n) for n, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen "
     "eighteen nineteen twenty".split())}
@@ -26,10 +31,32 @@ def plain(text: str) -> str:
     return " ".join(re.sub("[“”]", '"', flat(text)).split())
 
 
-def numbers(text: str) -> set[Decimal]:
+def in_order(text: str) -> list[Decimal]:
     """The numbers in a text, read the same way whether it says 102,831 or 102 831, 1.42 or 1,42."""
     text = GROUPED.sub(lambda m: re.sub(r"[, ]", "", m[0]) if not m[0].startswith("0") else m[0], plain(text))
-    return {Decimal(n.replace(",", ".")).normalize() for n in NUMBER.findall(text) if n != "000"}
+    return [Decimal(n.replace(",", ".")).normalize() for n in NUMBER.findall(text) if n != "000"]
+
+
+def _units(text: str) -> dict[Decimal, set[str]]:
+    """The units written right after each number."""
+    text, found = GROUPED.sub(lambda m: re.sub(r"[, ]", "", m[0]), plain(text)), {}
+    for number, unit in WITH_UNIT.findall(text):
+        found.setdefault(Decimal(number.replace(",", ".")).normalize(), set()).add(UNITS[unit])
+    return found
+
+
+def numbers(text: str) -> set[Decimal]:
+    return set(in_order(text))
+
+
+def _swapped(text: str, quotes: list[str]) -> bool:
+    """Are neighbours in a row of figures told the other way round? In a table, only the order says which is the tonnage."""
+    told = in_order(text)
+    for row in (in_order(m) for quote in quotes for m in ROW.findall(plain(quote))):
+        here = [n for n in told if row.count(n) == 1]
+        if any(0 < row.index(a) - row.index(b) <= 2 for a, b in zip(here, here[1:])):
+            return True
+    return False
 
 
 def _quoted_numbers(quotes: list[str]) -> set[Decimal]:
@@ -59,11 +86,12 @@ def _without_report_date(text: str, date: str) -> str:
     """Our code prints the date of the report next to each claim, so a claim may repeat it without a quote."""
     year, month, day = date.split("-")
     name = rf"{MONTHS[int(month) - 1]}\w*\.?"
-    text = re.sub(rf"\b0?{int(day)}(?:st|nd|rd|th|er)? {name},? {year}\b|\b{name} 0?{int(day)}(?:st|nd|rd|th)?,? {year}\b", " ", plain(text))
+    text = plain(text).replace(date, " ")
+    text = re.sub(rf"\b0?{int(day)}(?:st|nd|rd|th|er)? {name},? {year}\b|\b{name} 0?{int(day)}(?:st|nd|rd|th)?,? {year}\b", " ", text)
     return re.sub(rf"\b{year}\b", " ", text)
 
 
-def _kinds(text: str) -> list[str]:
+def kinds(text: str) -> list[str]:
     """Reserves, resources or both, in the order they are named."""
     places = {kind: m.start() for kind, words in KINDS.items() if (m := words.search(plain(text)))}
     return sorted(places, key=places.get)
@@ -71,9 +99,9 @@ def _kinds(text: str) -> list[str]:
 
 def _mixes_kinds(text: str, quotes: list[str], card: dict) -> str | None:
     """Resources are what is in the ground, reserves are the part worth mining. Confusing them is a serious error."""
-    claimed, shown = _kinds(text), _kinds(" ".join(quotes))
+    claimed, shown = kinds(text), kinds(" ".join(quotes))
     if not shown and card["kind"] == "table":
-        shown = _kinds("\n".join(card["text"].strip().splitlines()[:2]))[:1]
+        shown = kinds("\n".join(card["text"].strip().splitlines()[:2]))[:1]
     if not shown and card["section"] in (14, 15):
         shown = ["resources" if card["section"] == 14 else "reserves"]
     return shown[0] if len(claimed) == len(shown) == 1 and claimed != shown else None
@@ -93,6 +121,11 @@ def problems(claim: dict, card: dict, reports: list[Report]) -> list[str]:
     known = _quoted_numbers(quotes)
     if missing := sorted(numbers(text) - known):
         found.append(f"these numbers are not in the quotes: {', '.join(_printed(n) for n in missing)}")
+    elif _swapped(text, quotes):
+        found.append("the figures are not in the same order as in the quote. Keep the order of the row, so that each figure keeps its own unit")
+    printed = _units(" ; ".join(quotes))
+    if changed := [n for n, units in _units(claim["text"]).items() if n in printed and not units & printed[n]]:
+        found.append(f"these figures have another unit in the quote: {', '.join(_printed(n) for n in changed)}")
     if kind := _mixes_kinds(claim["text"], quotes, card):
         found.append(f"the card gives {kind}, and the claim calls them {'resources' if kind == 'reserves' else 'reserves'}")
     own = {card["mine"], card.get("superseded_by")} | set(mines_named(" ".join(quotes), reports))

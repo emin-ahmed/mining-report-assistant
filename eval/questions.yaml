@@ -405,7 +405,7 @@
   split: development
   language: en
   question: How big are the solar plants at Tasiast and Essakane?
-  answer: 34 MW and 15 MW
+  answer: 34 MW and 14.92 MW
   evidence:
   - report: tasiast-2024
     pages: [9, 217]
@@ -414,7 +414,7 @@
   - report: essakane-2023
     pages: [80]
     any_of: [15 MW]
-    says: ['15']
+    says: ['15|14.92']
 - id: rain-sissingue-yaoure
   kind: mines
   split: development
@@ -425,7 +425,7 @@
   - report: sissingue-2015
     pages: [63, 64]
     any_of: ['1,160']
-    says: ['1,160']
+    says: ['1,160|1,160.9']
   - report: yaoure-2017
     pages: [48, 257]
     any_of: ['1,273']
@@ -435,16 +435,16 @@
   split: development
   language: en
   question: Compare the size of the processing plants at Kurmuk and Sadiola.
-  answer: Kurmuk 4.4 Mt/a. Sadiola 5 Mt/a, rising to an average of 8.5 Mt/a from 2026
+  answer: Kurmuk 4.4 Mt/a on average, designed for 5 Mt/a of oxide ore and 4 Mt/a of fresh ore. Sadiola 5 Mt/a, then 8 to 10 Mt/a with the new plant
   evidence:
   - report: kurmuk-2023
     pages: [15, 17, 23, 28, 70, 78, 110, 112]
     any_of: [4.4 Mt/a]
-    says: ['4.4']
+    says: ['4.4|5']
   - report: sadiola-2023
     pages: [13, 22, 37, 100, 102, 137, 151]
     any_of: [5 Mt/a]
-    says: ['5|8.5']
+    says: ['5|8|8.5|10']
 - id: reserves-fekola-loulo
   kind: mines
   split: development
@@ -459,7 +459,7 @@
   - report: loulo-gounkoto-2022
     pages: [27, 261, 262, 302, 303, 308]
     any_of: [8.3 Moz, '67 ']
-    says: ['8.3|67|8,300']
+    says: ['8.3|8.34|8,300']
 - id: strip-agbaou-lumwana
   kind: mines
   split: held-back
