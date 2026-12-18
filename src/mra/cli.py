@@ -1,4 +1,4 @@
-"""Command line: mra fetch | build | show | load | search | ask | eval | eval-answers."""
+"""Command line: mra fetch | build | show | load | search | ask | serve | eval | eval-answers."""
 
 import argparse
 import json
@@ -89,6 +89,28 @@ def cmd_ask(args) -> int:
     return 0 if result.status == "answered" else 1
 
 
+def cmd_serve(args) -> int:
+    """Start the web application. The search model is loaded once and stays ready."""
+    from functools import lru_cache
+    from threading import Lock
+
+    import uvicorn
+
+    from .api import WEB, create_app
+    client, model = _database()
+    reports, one_at_a_time = load_reports(), Lock()
+
+    def find(question: str, filters: Filters) -> list[dict]:
+        with one_at_a_time:  # the search model is not made for two questions at once
+            return find_cards(client, model, question, reports, filters)
+
+    if not WEB.exists():
+        print("The page is not built yet: cd web && npm install && npm run build", file=sys.stderr)
+    print(f"Ready: http://localhost:{args.port}  (Ctrl+C to stop)", file=sys.stderr)
+    uvicorn.run(create_app(find, lru_cache(lambda: OpenRouter(args.model)), reports), host="127.0.0.1", port=args.port, log_level="warning")
+    return 0
+
+
 def cmd_eval(args) -> int:
     """Score the search on the questions in eval/questions.yaml."""
     client, model = _database()
@@ -173,6 +195,10 @@ def main() -> int:
     ask.add_argument("--model", choices=list(MODELS), default=DEFAULT)
     ask.add_argument("--details", action="store_true", help="also show the cost and the claims that were removed")
     ask.set_defaults(run=cmd_ask)
+    serve = commands.add_parser("serve", help="start the web application, reachable from this computer only")
+    serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument("--model", choices=list(MODELS), default=DEFAULT)
+    serve.set_defaults(run=cmd_serve)
     score = commands.add_parser("eval", help="score the search on the test questions")
     score.add_argument("--held-back", action="store_true", help="use the questions kept for the final score")
     score.add_argument("--only", choices=["meaning", "keywords"], help="score one half of the search alone")
