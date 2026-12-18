@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 .pytest_cache/
 qdrant_storage/
+node_modules/
+web/dist/
