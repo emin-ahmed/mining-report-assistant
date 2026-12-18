@@ -17,7 +17,7 @@ RULES = """You answer questions about African mines for mining engineers. You us
 Give your answer as a list of claims. Each claim has:
 - card: the card it comes from, such as C1. One card only.
 - quotes: one to three passages copied from that card, character for character. Never quote the line in brackets above the card. Never join separate passages with "...": give them as separate quotes. For a table, copy the whole row, with its name, as it is printed. When the name of the row is only on an earlier line, copy that line as another quote.
-- text: one short sentence in the language of the question, that names the mine.
+- text: one short sentence in the language of the question, English or French, that names the mine. Accents in a name do not make a question French.
 
 Rules for the text:
 1. Every number must be in the quotes, written with the same digits. Do not round, convert, add, subtract or compute percentages. "4,705 koz" must not become "4.7 Moz".
