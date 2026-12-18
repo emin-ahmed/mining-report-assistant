@@ -695,3 +695,25 @@
   question: What is the gold recovery at the Obuasi plant?
   answer: No report on this mine, although others mention it
   evidence: []
+- id: essakane-resources
+  kind: single
+  split: development
+  language: en
+  question: What are the mineral resources at Essakane?
+  answer: In situ, indicated 68,631 kt at 1.40 g/t for 3,088 koz and inferred 8,521 kt at 1.47 g/t for 402 koz; in stockpiles, measured 20,981 kt at 0.64 g/t for 429 koz. Inclusive of reserves, at 30 September 2023
+  evidence:
+  - report: essakane-2023
+    pages: [44, 189]
+    any_of: ['68,631']
+    says: ['68,631', '8,521']
+- id: tasiast-resources
+  kind: single
+  split: development
+  language: fr
+  question: Quelles sont les ressources minérales de Tasiast ?
+  answer: Measured 21,296 kt at 0.70 g/t for 478 koz, indicated 53,255 kt at 1.10 g/t for 1,887 koz, inferred 21,047 kt at 2.41 g/t for 1,632 koz. Exclusive of reserves, at 31 December 2024
+  evidence:
+  - report: tasiast-2024
+    pages: [11, 128]
+    any_of: ['53,255']
+    says: ['53,255', '21,047']

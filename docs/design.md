@@ -39,6 +39,8 @@ question -> mine, edition, section -> filtered hybrid search -> a share for each
 | Each card states its mine, country, date and section before it is embedded | A reserves table rarely names its own mine, and most reports have a similar one | Embedding the bare table |
 | Plain rules read the mines, years and topic from the question | Exact, instant, easy to test, and a mistake can be explained | Asking a language model, which is slower and can guess |
 | Reports in a comparison share the 8 places equally | Otherwise one mine takes most of the places | One ranking for all |
+| For reserves and resources, the table that best matches the categories of the standard (measured, indicated, inferred; proven, probable) takes the first place | A short table that repeats the word "resources", such as resources in stockpiles, outranked the statement itself at Essakane | Letting the merged ranking decide alone |
+| For a question about figures, the claims from tables are shown before the claims from prose | A reader asked for figures. Sentences that say where they are reported came first in a live answer | The model's order |
 | The expected section gets an extra ranking, and so do its tables for reserves and resources | The standard fixes the sections and requires these figures in tables | A strict section filter, or no use of the structure |
 | No re-ranking model for now | The target was passed without one, and it is another 2.3 GB model | `BAAI/bge-reranker-v2-m3`, to be tried if the final score is too low |
 | A card's id is computed from its report and page | Loading twice replaces cards instead of adding copies | Random ids |
@@ -68,7 +70,7 @@ question -> mine, edition, section -> filtered hybrid search -> a share for each
 24 held back for one final score. Four questions already used while building went to development. A question passes only if the top 8 cards include one that holds the answer, for every
 report it needs.
 
-Development questions with an answer: 30.
+Development questions with an answer: 32. Two, about mineral resources, were added on 18 December 2026 after a live question showed the Essakane resource statement missing from the 8 cards. The held-back questions have not changed.
 
 | Change, each added to the one before | Right page | Right card |
 |---|---|---|
@@ -78,6 +80,7 @@ Development questions with an answer: 30.
 | Leave out empty words such as "what" and "the" | 24 | 23 |
 | Prefer the sections that cover the topic | 27 | 26 |
 | Prefer tables for reserves and resources | 30 | 30 |
+| The statement table takes the first place, found with the categories of the standard | 32 of 32 | 32 of 32 |
 
 Tried and dropped: removing the mine's name from the question, 22 to 21. With all changes, meaning alone finds 26 right
 cards, keywords alone 24.
@@ -103,6 +106,8 @@ expected figure or fact (`says` in `eval/questions.yaml`). Any claim about anoth
 | Questions that needed a second attempt | 0 | 2 |
 | Median time | 4.2 s | 2.5 s |
 | Cost of the 36 questions | $0.025 | $0.014 |
+
+The rules given to the model were changed after this grading: resources are answered from the statement table, the most direct claim comes first, and sentences that only say where figures are reported are left out. The 36 answers have not been graded again since, because the OpenRouter credit ran out.
 
 **Why the first grades were lower.** The expected answers were too narrow. For example, Essakane's solar plant was expected as 15 MW and
 the report says 14.92. All seven disputed grades, on four questions, were compared with the PDF pages, and the expected answers

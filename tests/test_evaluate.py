@@ -30,7 +30,7 @@ def test_a_question_passes_only_when_every_piece_of_evidence_is_in_the_top():
 
 def test_the_question_file_is_complete():
     questions = load_questions()
-    assert len(questions) == 60 == len({q["id"] for q in questions})
+    assert len(questions) == 62 == len({q["id"] for q in questions})
     assert sum(q["split"] == "held-back" for q in questions) == 24
     assert all(bool(q["evidence"]) == (q["kind"] != "none") for q in questions)
 
