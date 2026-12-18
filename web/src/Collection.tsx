@@ -9,6 +9,12 @@ export function Collection({ reports }: { reports: Report[] }) {
     <div className="collection">
       <h2>You don’t need to know which report holds the answer.</h2>
       <p>The search covers {pages} pages of {reports.length} public technical reports, on {sorted(reports.map((r) => r.mine)).length} mines and projects.</p>
+      <ol className="how">
+        <li>Your question is compared with every passage of these reports.</li>
+        <li>A language model writes an answer from the best passages only.</li>
+        <li>Code checks that every figure and every quote is in the report. What fails is removed.</li>
+        <li>The page of the report opens beside the answer, with the quoted words marked.</li>
+      </ol>
       <dl>
         {sorted(reports.map((r) => r.country)).map((country) => (
           <div key={country}>
