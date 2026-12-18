@@ -14,6 +14,7 @@ from .index import URL, load
 from .model import DEFAULT, MODELS, ModelError, OpenRouter, OutOfCredit
 from .quality import problems
 from .retrieve import find_cards
+from .understand import Filters
 
 
 def cmd_fetch(args) -> int:
@@ -59,7 +60,7 @@ def cmd_load(args) -> int:
 
 def cmd_search(args) -> int:
     client, model = _database()
-    hits = find_cards(client, model, args.question, load_reports(), mine=args.mine, country=args.country,
+    hits = find_cards(client, model, args.question, load_reports(), Filters(args.mine, args.country, args.year),
                       all_editions=args.all_editions, limit=args.limit, only=args.only)
     for rank, p in enumerate(hits, 1):
         title = p["text"].strip().splitlines()[0].strip()
@@ -71,9 +72,10 @@ def cmd_ask(args) -> int:
     """Answer a question, with the report and page of every fact."""
     client, model = _database()
     reports = load_reports()
-    cards = find_cards(client, model, args.question, reports, mine=args.mine, country=args.country)
+    filters = Filters(args.mine, args.country, args.year)
+    cards = find_cards(client, model, args.question, reports, filters)
     try:
-        result = answer(args.question, cards, OpenRouter(args.model), reports)
+        result = answer(args.question, cards, OpenRouter(args.model), reports, filters)
     except ModelError as error:
         print(error, file=sys.stderr)
         return 2
@@ -158,6 +160,7 @@ def main() -> int:
     find.add_argument("question")
     find.add_argument("--mine")
     find.add_argument("--country")
+    find.add_argument("--year", type=int, help="year of the effective date of the report")
     find.add_argument("--all-editions", action="store_true", help="include older reports of the same mine")
     find.add_argument("--only", choices=["meaning", "keywords"], help="run one half of the search alone")
     find.add_argument("--limit", type=int, default=8)
@@ -166,6 +169,7 @@ def main() -> int:
     ask.add_argument("question")
     ask.add_argument("--mine")
     ask.add_argument("--country")
+    ask.add_argument("--year", type=int, help="year of the effective date of the report")
     ask.add_argument("--model", choices=list(MODELS), default=DEFAULT)
     ask.add_argument("--details", action="store_true", help="also show the cost and the claims that were removed")
     ask.set_defaults(run=cmd_ask)

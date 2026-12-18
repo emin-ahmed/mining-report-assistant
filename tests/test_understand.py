@@ -1,7 +1,7 @@
 import pytest
 
 from mra.catalog import load_reports
-from mra.understand import is_french, understand
+from mra.understand import Filters, is_french, understand
 
 REPORTS = load_reports()
 
@@ -69,3 +69,36 @@ def test_a_question_without_a_known_topic_points_nowhere():
 ])
 def test_french_is_recognised(question, french):
     assert is_french(question) == french
+
+
+def filtered(question, **only):
+    return understand(question, REPORTS, Filters(**only))
+
+
+def test_a_chosen_mine_is_used_when_the_question_names_none():
+    assert filtered("What are the proven and probable reserves?", mine="Chirano").reports == ["chirano-2021"]
+    assert filtered("How have the reserves changed?", mine="Tasiast").reports == ["tasiast-2019", "tasiast-2024"]
+
+
+def test_a_chosen_year_picks_the_edition():
+    assert filtered("What are the reserves at Tasiast?", year=2019).reports == ["tasiast-2019"]
+    assert filtered("What are the reserves?", mine="Tasiast", year=2019).reports == ["tasiast-2019"]
+    assert filtered("What was mined?", mine="Sabodala-Massawa", year=2017).reports == ["sabodala-2017"]  # the mine it replaced
+
+
+def test_filters_are_strict_and_say_which_mines_they_leave_out():
+    other = filtered("What are the reserves at Fekola?", mine="Tasiast")
+    assert other.reports == [] and other.left_out == ["Fekola"]
+    assert filtered("What are the reserves at Fekola?", country="Ghana").left_out == ["Fekola"]
+    assert filtered("What are the reserves at Fekola?", year=2015).left_out == ["Fekola"]
+    half = filtered("Compare the reserves of Tasiast and Fekola", country="Mali")
+    assert half.reports == ["fekola-2023"] and half.left_out == ["Tasiast"]
+
+
+def test_a_chosen_country_applies_when_no_mine_is_named():
+    assert filtered("Which mines are underground?", country="Ghana").country == "Ghana"
+    assert filtered("Which mines in Mali are underground?", country="Ghana").left_out == ["Mali"]
+
+
+def test_filters_that_match_no_report_leave_everything_out():
+    assert filtered("What are the reserves?", mine="Chirano", year=2015).left_out == ["Chirano"]

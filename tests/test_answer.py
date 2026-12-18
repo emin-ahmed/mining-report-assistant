@@ -3,6 +3,7 @@ import pytest
 from mra.answer import answer, as_text
 from mra.catalog import Report
 from mra.model import ModelError, Reply, read_reply
+from mra.understand import Filters
 
 
 def R(id, mine, date, **more):
@@ -172,3 +173,17 @@ def test_a_french_question_gets_a_french_refusal():
 def test_the_first_failures_are_kept_for_our_logs():
     result, _ = run("What are the reserves at Demo?", [NEW], (True, [BAD]), (True, [GOOD]))
     assert result.first_failures[0]["text"] == BAD["text"]
+
+
+def test_a_mine_left_out_by_the_filters_is_said_and_costs_nothing():
+    writer = FakeWriter()
+    result = answer("What are the reserves at Demo?", [], writer, REPORTS, Filters(mine="Else"))
+    assert result.status == "not found" and writer.asked == []
+    assert "filters leave out Demo" in as_text(result, REPORTS)
+
+
+def test_a_chosen_mine_counts_as_named():
+    writer = FakeWriter((False, []))
+    result = answer("What are the reserves?", [NEW], writer, REPORTS, Filters(mine="Demo"))
+    assert "names no mine" not in writer.asked[0][-1]["content"]
+    assert "Searched: Demo (2024-12-31)." in as_text(result, REPORTS)

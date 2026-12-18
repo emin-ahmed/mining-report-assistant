@@ -7,6 +7,7 @@ qdrant_client = pytest.importorskip("qdrant_client")
 from mra.catalog import Report
 from mra.index import COLLECTION, context, load
 from mra.retrieve import find_cards, search
+from mra.understand import Filters
 
 
 def R(id, mine, date, **more):
@@ -121,3 +122,15 @@ def test_the_expected_section_is_preferred_but_others_stay_possible(setup):
     load(client, REPORTS, model, folder)
     hits = find_cards(client, model, "What are the gold reserves at Demo?", REPORTS)
     assert [h["section"] for h in hits] == [15, 6]
+
+
+def test_a_year_filter_reaches_older_reports_without_naming_a_mine(setup):
+    client, model, folder, _ = setup
+    load(client, REPORTS, model, folder)
+    assert {h["report"] for h in find_cards(client, model, "What are the gold reserves?", REPORTS, Filters(year=2019))} == {"demo-2019"}
+
+
+def test_a_question_about_a_mine_outside_the_filters_finds_nothing(setup):
+    client, model, folder, _ = setup
+    load(client, REPORTS, model, folder)
+    assert find_cards(client, model, "What are the gold reserves at Demo?", REPORTS, Filters(mine="Else")) == []

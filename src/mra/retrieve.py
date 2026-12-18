@@ -5,20 +5,24 @@ from qdrant_client import QdrantClient, models
 from .catalog import Report
 from .index import COLLECTION, Model
 from .keywords import question_vector
-from .understand import understand
+from .understand import Filters, understand
 
 CANDIDATES = 50  # how many passages each ranking puts forward
 STATEMENTS = {14, 15}  # resources and reserves: the standard requires these figures in a table
 
 
-def find_cards(client: QdrantClient, model: Model, question: str, reports: list[Report], mine: str | None = None,
-               country: str | None = None, all_editions: bool = False, limit: int = 8, only: str | None = None) -> list[dict]:
+def find_cards(client: QdrantClient, model: Model, question: str, reports: list[Report], filters: Filters = Filters(),
+               all_editions: bool = False, limit: int = 8, only: str | None = None) -> list[dict]:
     """The cards to answer from. Reads the mines, years and topic from the question, then gives each report an equal
     share of the places, so that in a comparison one mine cannot push the other out."""
-    about = understand(f"{question} {mine}" if mine else question, reports)
-    chosen = [r.id for r in reports if r.mine == mine] if mine and all_editions else about.reports
+    about = understand(question, reports, filters)
+    chosen = about.reports
+    if filters.mine and all_editions:
+        chosen = [r.id for r in reports if filters.allow(r)]
     if not chosen:
-        return search(client, model, question, country=country or about.country, all_editions=all_editions,
+        if about.left_out:
+            return []
+        return search(client, model, question, country=about.country, year=filters.year, all_editions=all_editions,
                       limit=limit, only=only, sections=about.sections)
     each = [search(client, model, question, report=r, limit=limit, only=only, sections=about.sections) for r in chosen]
     in_turn = [cards[place] for place in range(limit) for cards in each if place < len(cards)]
@@ -27,13 +31,13 @@ def find_cards(client: QdrantClient, model: Model, question: str, reports: list[
 
 def search(client: QdrantClient, model: Model, question: str, mine: str | None = None, country: str | None = None,
            report: str | None = None, all_editions: bool = False, limit: int = 8, only: str | None = None,
-           sections: list[int] = ()) -> list[dict]:
+           sections: list[int] = (), year: int | None = None) -> list[dict]:
     """Rank the cards several ways and merge the rankings by position.
 
-    Mine, country and edition are strict filters: a passage from the wrong mine is never returned. Sections are a
+    Mine, country, year and edition are strict filters: a passage from the wrong mine is never returned. Sections are a
     preference: cards from them get an extra ranking, and the others stay in the running.
     `only` runs one half alone ("meaning" or "keywords"), to compare them."""
-    keep = _must(mine=mine, country=country, report=report, latest=None if all_editions or report else True)
+    keep = _must(mine=mine, country=country, report=report, year=year, latest=None if all_editions or report or year else True)
     indices, values = question_vector(question)
     halves = {"meaning": model.question(question), "keywords": models.SparseVector(indices=indices, values=values)}
     if only:
