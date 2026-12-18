@@ -134,3 +134,20 @@ def test_a_question_about_a_mine_outside_the_filters_finds_nothing(setup):
     client, model, folder, _ = setup
     load(client, REPORTS, model, folder)
     assert find_cards(client, model, "What are the gold reserves at Demo?", REPORTS, Filters(mine="Else")) == []
+
+
+def test_the_statement_table_comes_first_for_a_resources_question(setup):
+    """Seen live: for Essakane, the table of resources in stockpiles ranked 8th and the resource statement 11th,
+    because the stockpile table repeats the word "resources" and is shorter. The standard says what a statement holds:
+    measured, indicated and inferred figures. That table gets the first place."""
+    client, model, folder, write = setup
+    statement = ("Table 1-1: Demo Mineral Resource Statement\nCategory Tonnage Grade Au\nMeasured 20,981 0.64 429\n"
+                 "Indicated 68,631 1.40 3,088\nInferred 8,521 1.47 402\nNotes: reported on a 100% basis, inclusive of reserves, "
+                 "cut-off 0.5 g/t, pit shell at 1,900 per ounce, saprolite, transition and fresh rock, by an employee of the owner.")
+    stockpiles = ("Table 1-2: Mineral Resources in Stockpiles\nMeasured 20,981 0.64 429\n"
+                  "Notes: Mineral Resources in stockpiles, run-of-mine pad; Mineral Resources are reported in place.")
+    write([P("demo-2024", 1, statement, section=1, table="1-1"), P("demo-2024", 2, stockpiles, section=1, table="1-2"),
+           P("demo-2024", 3, "Mineral Resources are reported for the EMZ zone of the mine.", section=1)])
+    load(client, REPORTS, model, folder)
+    hits = find_cards(client, model, "What are the mineral resources of the Demo mine?", REPORTS, only="keywords")
+    assert [h["page"] for h in hits][0] == 1 and {h["page"] for h in hits} == {1, 2, 3}

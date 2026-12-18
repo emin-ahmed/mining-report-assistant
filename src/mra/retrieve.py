@@ -9,6 +9,7 @@ from .understand import Filters, Understood, understand
 
 CANDIDATES = 50  # how many passages each ranking puts forward
 STATEMENTS = {14, 15}  # resources and reserves: the standard requires these figures in a table
+CATEGORIES = {14: "measured indicated inferred", 15: "proven probable"}  # the confidence categories a statement table holds
 
 
 def find_cards(client: QdrantClient, model: Model, question: str, reports: list[Report], filters: Filters = Filters(),
@@ -50,21 +51,43 @@ def search(client: QdrantClient, model: Model, question: str, mine: str | None =
     preference: cards from them get an extra ranking, and the others stay in the running.
     `only` runs one half alone ("meaning" or "keywords"), to compare them."""
     keep = _must(mine=mine, country=country, report=report, year=year, latest=None if all_editions or report or year else True)
-    indices, values = question_vector(question)
-    halves = {"meaning": model.question(question), "keywords": models.SparseVector(indices=indices, values=values)}
-    if only:
-        halves = {only: halves[only]}
-    filters = [keep]
+    filters, statements = [keep], STATEMENTS & set(sections)
     if sections:
         here = models.FieldCondition(key="section", match=models.MatchAny(any=list(sections)))
         filters.append(keep + [here])
-        if STATEMENTS & set(sections):
-            filters.append(keep + [here, *_must(kind="table")])
+        if statements:
+            tables = keep + [here, *_must(kind="table")]
+            filters.append(tables)
+    cards = _fused(client, _halves(model, question, only), filters, limit)
+    if statements:
+        cards = _statement_first(client, model, question, only, tables, statements, cards, limit)
+    return cards
+
+
+def _halves(model: Model, question: str, only: str | None) -> dict:
+    indices, values = question_vector(question)
+    halves = {"meaning": model.question(question), "keywords": models.SparseVector(indices=indices, values=values)}
+    return {only: halves[only]} if only else halves
+
+
+def _fused(client: QdrantClient, halves: dict, filters: list, limit: int) -> list[dict]:
     found = client.query_points(
         COLLECTION, query=models.FusionQuery(fusion=models.Fusion.RRF), limit=limit,
         prefetch=[models.Prefetch(query=query, using=name, filter=models.Filter(must=f), limit=CANDIDATES)
                   for f in filters for name, query in halves.items()])
     return [p.payload | {"score": p.score} for p in found.points]
+
+
+def _statement_first(client: QdrantClient, model: Model, question: str, only: str | None, tables: list, statements: set[int],
+                     cards: list[dict], limit: int) -> list[dict]:
+    """The standard requires a statement table for reserves and resources, and says which categories it holds. The table
+    that matches them best takes the first place. Without this, a short table that repeats the word "resources", such as
+    resources in stockpiles, can push the statement itself out of the cards."""
+    words = " ".join(CATEGORIES[s] for s in sorted(statements))
+    best = _fused(client, _halves(model, f"{question} {words}", only), [tables], 1)
+    if not best:
+        return cards
+    return (best + [c for c in cards if c["id"] != best[0]["id"]])[:limit]
 
 
 def _must(**fields) -> list[models.FieldCondition]:
