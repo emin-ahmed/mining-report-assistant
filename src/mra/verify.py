@@ -107,6 +107,19 @@ def _mixes_kinds(text: str, quotes: list[str], card: dict) -> str | None:
     return shown[0] if len(claimed) == len(shown) == 1 and claimed != shown else None
 
 
+def _only_part(text: str, quotes: list[str], card: dict) -> str | None:
+    """Loulo-Gounkoto is two mines reported together. The reserves of Loulo alone are not those of Loulo-Gounkoto."""
+    whole, parts = flat(card["mine"]), card["mine"].split("-")
+    if len(parts) < 2 or whole not in plain(text) or not kinds(text):
+        return None
+    for place in (" ".join(quotes), " ".join(card["text"].strip().splitlines()[:2])):
+        # "Loulo Mineral Reserves", but not "Loulo-Gounkoto Mineral Reserves", nor a company that has the name of the mine
+        named = [part for part in parts if re.search(rf"(?<![-\w]){re.escape(flat(part))}(?: [a-z]+){{0,4}} (?:reserves?|res+ources?)\b", plain(place))]
+        if named:
+            return named[0] if len(named) == 1 else None
+    return None
+
+
 def problems(claim: dict, card: dict, reports: list[Report]) -> list[str]:
     """Everything wrong with a claim, in words the language model can act on. Empty if it passes."""
     quotes = [q for q in claim["quotes"] if q.strip()]
@@ -128,6 +141,8 @@ def problems(claim: dict, card: dict, reports: list[Report]) -> list[str]:
         found.append(f"these figures have another unit in the quote: {', '.join(_printed(n) for n in changed)}")
     if kind := _mixes_kinds(claim["text"], quotes, card):
         found.append(f"the card gives {kind}, and the claim calls them {'resources' if kind == 'reserves' else 'reserves'}")
+    if part := _only_part(claim["text"], quotes, card):
+        found.append(f"these figures are for only {part}, not for all of {card['mine']}. Name {part} in the sentence, or use a card with the total")
     own = {card["mine"], card.get("superseded_by")} | set(mines_named(" ".join(quotes), reports))
     if others := [m for m in mines_named(claim["text"], reports) if m not in own]:
         found.append(f"the card is about {card['mine']}, and the claim is about {', '.join(others)}")

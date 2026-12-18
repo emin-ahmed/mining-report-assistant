@@ -155,3 +155,32 @@ def test_a_claim_about_another_mine_is_rejected():
 def test_a_mine_named_in_the_quote_or_replaced_by_another_is_accepted():
     assert check("The plant is like the one at Fekola.", "similar to Fekola", text="It is similar to Fekola.", kind="prose") == []
     assert check("Sabodala has a plant.", "has a plant", text="It has a plant.", kind="prose", report="sabodala-2017") == []
+
+
+HALF = """Table 15-22 Sabodala Mineral Reserves as of 31 December 2024
+                       Tonnes   Grade   Gold
+Proven + Probable      43.77    4.34    6.11"""
+HALF_ROW = "Proven + Probable 43.77 4.34 6.11"
+
+
+def test_a_table_of_one_part_is_not_given_as_the_whole_mine():
+    """Seen in a real answer: the reserves of Loulo alone, given as those of Loulo-Gounkoto."""
+    whole = "Sabodala-Massawa's reserves are 43.77 Mt at 4.34 g/t for 6.11 Moz"
+    title = "Table 15-22 Sabodala Mineral Reserves as of 31 December 2024"
+    for quotes in ([title, HALF_ROW], [HALF_ROW]):  # with or without the title among the quotes
+        assert "only Sabodala" in check(whole, *quotes, text=HALF, report="new-2025")[0]
+    part = "Sabodala's reserves, one part of the mine, are 43.77 Mt at 4.34 g/t for 6.11 Moz"
+    assert check(part, title, HALF_ROW, text=HALF, report="new-2025") == []
+
+
+def test_a_table_of_the_whole_mine_or_of_both_parts_is_accepted():
+    claim = "Sabodala-Massawa's reserves are 43.77 Mt at 4.34 g/t for 6.11 Moz"
+    for name in ("Sabodala-Massawa", "Sabodala and Massawa", "Combined"):
+        text = HALF.replace("Sabodala", name)
+        assert check(claim, HALF_ROW, text=text, report="new-2025") == []
+
+
+def test_the_name_of_a_company_is_not_a_part_of_the_mine():
+    text = HALF.replace("Table 15-22 Sabodala", "Table 15-1").replace("Proven + Probable", "Total Sabodala MC (90% owned)")
+    assert check("Sabodala-Massawa's reserves are 43.77 Mt at 4.34 g/t for 6.11 Moz", "Total Sabodala MC (90% owned) 43.77 4.34 6.11",
+                 text=text, report="new-2025") == []
