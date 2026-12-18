@@ -14,7 +14,7 @@ Ask a question about Africa's mines. The tool searches 13,720 pages of public te
 |---|---|
 | Reading the PDFs | Python, Poppler |
 | Search | Qdrant, with `BAAI/bge-m3` for meaning and BM25 for keywords. Both run on your machine |
-| Writing | DeepSeek V4.1 Flash, an open-weight model, through OpenRouter |
+| Writing | An open-weight model through OpenRouter: DeepSeek V4.1 Flash, or GLM-5.3 on its free tier |
 | Server | FastAPI |
 | Page | React, TypeScript, Vite |
 | Checks | pytest, Vitest, GitHub Actions |
@@ -68,6 +68,6 @@ uv run pytest
 
 To work on the page, run `npm run dev` in `web/` beside `uv run mra serve`. Other programs can use the server too: its three addresses are described at `http://localhost:8000/docs`.
 
-Each question, with the 8 passages found for it, is sent to an open-weight model through [OpenRouter](https://openrouter.ai). Put `OPENROUTER_API_KEY=your-key` in a file named `.env`, which git ignores. Everything else runs on your machine.
+Each question, with the 8 passages found for it, is sent to an open-weight model through [OpenRouter](https://openrouter.ai). Put `OPENROUTER_API_KEY=your-key` in a file named `.env`, which git ignores. Without credit, `--model glm` uses a free model, within OpenRouter's daily limit; its hosts may keep what is sent. Everything else runs on your machine.
 
 The design and its reasons are in [docs/design.md](docs/design.md).
