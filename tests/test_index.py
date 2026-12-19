@@ -170,3 +170,8 @@ def test_the_statement_of_the_whole_mine_is_preferred_to_the_statement_of_one_pa
     load(client, reports, model, folder)
     hits = find_cards(client, model, "What are the reserves at Gara-Yalea?", reports, only="keywords")
     assert [h["page"] for h in hits] == [2, 1]
+
+
+def test_a_new_server_starts_before_its_database_is_filled():
+    from mra.retrieve import passages_per_report
+    assert passages_per_report(qdrant_client.QdrantClient(":memory:")) == {}

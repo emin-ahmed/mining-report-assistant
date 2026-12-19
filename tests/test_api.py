@@ -5,6 +5,7 @@ import mra.api as api
 from mra.catalog import Report
 from mra.model import ModelError, OutOfCredit, Reply
 from mra.page import Word
+from mra.settings import Limits
 
 
 def R(id, mine, country, date, **more):
@@ -38,7 +39,7 @@ def client(monkeypatch):
     monkeypatch.setattr(api, "render", lambda pdf, page: b"\x89PNG")
     monkeypatch.setattr(api, "read_words", lambda pdf, page: [Word(0.1, 0.5, 0.2, 0.52, t) for t in ("Total", "reserves", "900", "koz")] if page == 13 else [])
 
-    def start(reply={"answered": True, "claims": [CLAIM]}, cards=(CARD,)):
+    def start(reply={"answered": True, "claims": [CLAIM]}, cards=(CARD,), **more):
         asked = []
 
         def find(question, filters):
@@ -46,7 +47,7 @@ def client(monkeypatch):
             if isinstance(cards, Exception):
                 raise cards
             return list(cards)
-        test = TestClient(api.create_app(find, lambda: FakeWriter(reply), REPORTS, SIZES), base_url="http://localhost")
+        test = TestClient(api.create_app(find, lambda: FakeWriter(reply), REPORTS, SIZES, **more), base_url="http://localhost")
         test.asked = asked
         return test
     return start
@@ -142,3 +143,42 @@ def test_another_website_cannot_use_the_server_under_its_own_name(client):
 def test_the_answer_says_truly_what_was_searched(client, question, filters, reports, passages):
     searched = ask(client({"answered": False, "claims": []}), question, **filters).json()["searched"]
     assert searched == {"reports": reports, "passages": passages, "all_reports": 3, "all_passages": 1000}
+
+
+def test_over_the_limit_the_visitor_is_told_and_nothing_is_searched(client):
+    server = client(limits=Limits(per_hour=1, per_day=None))
+    assert ask(server).status_code == 200
+    refused = ask(server)
+    assert refused.status_code == 429 and "hour" in refused.json()["detail"] and len(server.asked) == 1
+
+
+def test_a_question_that_is_not_valid_does_not_use_the_limit(client):
+    server = client(limits=Limits(per_hour=1, per_day=None))
+    ask(server, mine="Atlantis")
+    assert ask(server).status_code == 200
+
+
+def test_health_says_whether_the_database_answers(client):
+    assert client().get("/api/health").json() == {"status": "ok"}
+    def stopped():
+        raise ConnectionError("refused")
+    assert client(check_database=stopped).get("/api/health").status_code == 503
+
+
+def test_the_public_name_must_be_declared(client):
+    server = client(allowed_hosts=["localhost", "mines.example.com"])
+    assert server.get("/api/reports", headers={"host": "mines.example.com"}).status_code == 200
+    assert server.get("/api/reports", headers={"host": "evil.example"}).status_code == 400
+
+
+def test_each_question_leaves_one_line_without_the_question_or_the_visitor(client, caplog):
+    caplog.set_level("INFO", logger="mra")
+    ask(client(), "What are the secret reserves at Else?")
+    line = caplog.records[-1].getMessage()
+    assert "answered" in line and "fake" in line and "secret" not in line and "testclient" not in line
+
+
+def test_an_empty_database_is_told_plainly(client):
+    from qdrant_client.http.exceptions import UnexpectedResponse
+    answer = ask(client(cards=UnexpectedResponse(404, "Not Found", b"Collection `passages` doesn't exist!", None)))
+    assert answer.status_code == 503 and "no passages yet" in answer.json()["detail"]

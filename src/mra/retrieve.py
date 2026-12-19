@@ -40,6 +40,8 @@ def searched_reports(about: Understood, reports: list[Report], filters: Filters 
 
 
 def passages_per_report(client: QdrantClient) -> dict[str, int]:
+    if not client.collection_exists(COLLECTION):  # a new server, before its first load
+        return {}
     return {str(hit.value): hit.count for hit in client.facet(COLLECTION, key="report", limit=1000).hits}
 
 

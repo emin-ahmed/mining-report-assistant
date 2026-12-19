@@ -2,24 +2,28 @@
 
 It is made of three addresses that return data. The page in web/ uses them, and so could any other program."""
 
+import logging
 from collections.abc import Callable
 from pathlib import Path
+from threading import Semaphore
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
-from qdrant_client.http.exceptions import ResponseHandlingException
+from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
 from .answer import Answer, Writer, answer, basis, claim_text, notes
 from .catalog import ROOT, Report, latest_editions
 from .model import ModelError, OutOfCredit
 from .page import boxes, find_quote, read_words, render
 from .retrieve import searched_reports
+from .settings import HOME, Limits
 from .understand import Filters, is_french
 
 WEB = ROOT / "web" / "dist"
+log = logging.getLogger("mra")
 
 
 class Question(BaseModel):
@@ -123,11 +127,21 @@ def _out(result: Answer, reports: list[Report], filters: Filters, sizes: dict[st
 
 
 def create_app(find: Callable[[str, Filters], list[dict]], writer: Callable[[], Writer], reports: list[Report], sizes: dict[str, int],
-               web: Path = WEB) -> FastAPI:
+               web: Path = WEB, allowed_hosts: list[str] = list(HOME), limits: Limits | None = None,
+               check_database: Callable[[], object] = lambda: None) -> FastAPI:
     """`sizes` is the number of passages of each report."""
     app, by_id, latest = FastAPI(title="Mining report assistant"), {r.id: r for r in reports}, latest_editions(reports)
-    # A web page elsewhere can point its own name at this computer. Only requests made to this computer by name are served.
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+    limits, drawing = limits or Limits(), Semaphore(4)  # drawing a page takes a processor: not too many at once
+    # A web page elsewhere can point its own name at this server. Only requests made under its declared names are served.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)
+
+    @app.get("/api/health")
+    def health() -> dict[str, str]:
+        try:
+            check_database()
+        except Exception as error:
+            raise HTTPException(503, "The database does not answer.") from error
+        return {"status": "ok"}
 
     @app.get("/api/reports")
     def list_reports() -> list[ReportOut]:
@@ -135,20 +149,31 @@ def create_app(find: Callable[[str, Filters], list[dict]], writer: Callable[[], 
                           **{k: getattr(r, k) for k in ReportOut.model_fields if k not in ("year", "latest")}) for r in reports]
 
     @app.post("/api/answers")
-    def ask(asked: Question) -> AnswerOut:
+    def ask(asked: Question, request: Request) -> AnswerOut:
         if asked.mine and asked.mine not in {r.mine for r in reports if not r.superseded_by}:
             raise HTTPException(422, f"There is no report on {asked.mine}.")
         if asked.country and asked.country not in {r.country for r in reports}:
             raise HTTPException(422, f"There is no report on a mine in {asked.country}.")
+        if reason := limits.refuse(request.client.host if request.client else ""):
+            raise HTTPException(429, reason)
         filters = Filters(asked.mine, asked.country, asked.year)
         try:
-            return _out(answer(asked.question, find(asked.question, filters), writer(), reports, filters), reports, filters, sizes)
+            result = answer(asked.question, find(asked.question, filters), writer(), reports, filters)
+            # Neither the question nor the visitor is written down
+            log.info("%s, %s, %d calls, $%.5f, %.1f s", result.status, result.model, result.calls, result.cost, result.seconds)
+            return _out(result, reports, filters, sizes)
         except OutOfCredit as error:
+            log.warning("no credit")
             raise HTTPException(503, str(error)) from error
         except ModelError as error:
+            log.warning("model error: %s", error)
             raise HTTPException(502, str(error)) from error
         except ResponseHandlingException as error:
             raise HTTPException(503, "The database does not answer. Start it with: docker compose up -d") from error
+        except UnexpectedResponse as error:
+            if error.status_code != 404:
+                raise
+            raise HTTPException(503, "The database has no passages yet. Load them with: mra load") from error
 
     @app.get("/api/reports/{report_id}/pages/{page}", response_class=Response)
     def page_image(report_id: str, page: int) -> Response:
@@ -156,7 +181,9 @@ def create_app(find: Callable[[str, Filters], list[dict]], writer: Callable[[], 
         if not report or not 1 <= page <= report.pages:
             raise HTTPException(404, "There is no such page.")
         try:
-            return Response(render(report.pdf, page), media_type="image/png", headers={"Cache-Control": "private, max-age=86400"})
+            with drawing:
+                image = render(report.pdf, page)
+            return Response(image, media_type="image/png", headers={"Cache-Control": "private, max-age=86400"})
         except ValueError as error:
             raise HTTPException(404, f"{error}. Download the reports with: uv run mra fetch") from error
 

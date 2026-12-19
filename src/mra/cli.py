@@ -10,10 +10,11 @@ from .build import build
 from .catalog import DATA, load_reports
 from .download import IncompleteDownload, fetch
 from .evaluate import grade, load_questions, summary, where_found
-from .index import URL, load
+from .index import load
 from .model import DEFAULT, MODELS, ModelError, OpenRouter, OutOfCredit
 from .quality import problems
 from .retrieve import find_cards, passages_per_report
+from .settings import Limits, Settings
 from .understand import Filters
 
 
@@ -91,14 +92,17 @@ def cmd_ask(args) -> int:
 
 def cmd_serve(args) -> int:
     """Start the web application. The search model is loaded once and stays ready."""
+    import logging
     from functools import lru_cache
     from threading import Lock
 
     import uvicorn
 
     from .api import WEB, create_app
+    logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(message)s")
+    logging.getLogger("mra").setLevel(logging.INFO)
     client, model = _database()
-    reports, one_at_a_time = load_reports(), Lock()
+    reports, one_at_a_time, settings = load_reports(), Lock(), Settings.read()
 
     def find(question: str, filters: Filters) -> list[dict]:
         with one_at_a_time:  # the search model is not made for two questions at once
@@ -107,7 +111,9 @@ def cmd_serve(args) -> int:
     if not WEB.exists():
         print("The page is not built yet: cd web && npm install && npm run build", file=sys.stderr)
     print(f"Ready: http://localhost:{args.port}  (Ctrl+C to stop)", file=sys.stderr)
-    uvicorn.run(create_app(find, lru_cache(lambda: OpenRouter(args.model)), reports, passages_per_report(client)), host="127.0.0.1", port=args.port, log_level="warning")
+    app = create_app(find, lru_cache(lambda: OpenRouter(args.model)), reports, passages_per_report(client), allowed_hosts=settings.allowed_hosts,
+                     limits=Limits(settings.questions_per_hour, settings.questions_per_day), check_database=client.get_collections)
+    uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
     return 0
 
 
@@ -165,7 +171,7 @@ def _database():
 
     from .embed import Embedder
     print("Starting the search model. This takes a few seconds...", file=sys.stderr)
-    return QdrantClient(URL), Embedder()
+    return QdrantClient(Settings.read().qdrant_url), Embedder()
 
 
 def main() -> int:
@@ -195,8 +201,9 @@ def main() -> int:
     ask.add_argument("--model", choices=list(MODELS), default=DEFAULT)
     ask.add_argument("--details", action="store_true", help="also show the cost and the claims that were removed")
     ask.set_defaults(run=cmd_ask)
-    serve = commands.add_parser("serve", help="start the web application, reachable from this computer only")
+    serve = commands.add_parser("serve", help="start the web application")
     serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument("--host", default="127.0.0.1", help="0.0.0.0 inside a container, behind a reverse proxy")
     serve.add_argument("--model", choices=list(MODELS), default=DEFAULT)
     serve.set_defaults(run=cmd_serve)
     score = commands.add_parser("eval", help="score the search on the test questions")

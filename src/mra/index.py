@@ -12,7 +12,6 @@ from .catalog import DATA, Report, latest_editions
 from .keywords import keyword_vector
 from .quality import same_number
 
-URL = "http://localhost:6333"
 COLLECTION = "passages"
 NAMESPACE = uuid.UUID("6f1c2f0e-3d0b-4a55-9a53-6d2f5f4c7a10")  # fixed, so a passage always gets the same point id
 AVERAGE_LENGTH = 170.0  # words per passage, measured on 39 reports and fixed so that old and new cards stay comparable
