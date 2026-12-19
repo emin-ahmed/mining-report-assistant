@@ -1,0 +1,42 @@
+name: image
+# Builds the box and starts the three containers as on a server, with an empty database.
+on:
+  push:
+    paths: [Dockerfile, .dockerignore, compose.prod.yaml, deploy/**, pyproject.toml, uv.lock, src/**, web/**, .github/workflows/image.yml]
+permissions:
+  contents: read
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOMAIN: localhost
+      OPENROUTER_API_KEY: not-a-real-key
+      QUESTIONS_PER_HOUR: "2"
+      COMPOSE_FILE: compose.prod.yaml
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        with:
+          path: data/models
+          key: bge-m3-5617a9f
+      - run: mkdir -p data && sudo chown -R 1000:1000 data
+      - run: docker compose build
+      - run: docker compose up -d
+      - name: Wait until it is healthy
+        run: |
+          for i in $(seq 90); do curl -fsk https://localhost/api/health && exit 0; sleep 10; done
+          exit 1
+      - name: The page, the list of reports and the limit work through the doorman
+        run: |
+          curl -fsk https://localhost/ | grep -q "Mining report assistant"
+          test "$(curl -fsk https://localhost/api/reports | jq length)" = 39
+          ask() { curl -sk -o /dev/null -w '%{http_code}' https://localhost/api/answers -H 'Content-Type: application/json' -d '{"question":"What are the reserves at Chirano?"}'; }
+          ask; ask; test "$(ask)" = 429
+      - name: The database and the application cannot be reached directly
+        run: "! curl -s -m 5 http://localhost:6333 && ! curl -s -m 5 http://localhost:8000"
+      - if: always()
+        run: docker compose ps -a && docker compose logs --tail 40
+      - if: always()
+        run: sudo chown -R "$USER" data
