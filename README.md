@@ -70,4 +70,4 @@ To work on the page, run `npm run dev` in `web/` beside `uv run mra serve`. Othe
 
 Each question, with the 8 passages found for it, is sent to an open-weight model through [OpenRouter](https://openrouter.ai). Put `OPENROUTER_API_KEY=your-key` in a file named `.env`, which git ignores. Without credit, `--model glm` uses a free model, within OpenRouter's daily limit; its hosts may keep what is sent. Everything else runs on your machine.
 
-The design and its reasons are in [docs/design.md](docs/design.md).
+To put it on a server, see [docs/deploy.md](docs/deploy.md). The design and its reasons are in [docs/design.md](docs/design.md).

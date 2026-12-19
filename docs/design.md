@@ -65,7 +65,11 @@ question -> mine, edition, section -> filtered hybrid search -> a share for each
 | The page has one question box and no choice of mine or report | Finding the right report is the work of the search. The mine, country and year are read from the question | Lists to choose from, which were built first and then removed |
 | The page says how many passages were searched, and in which reports | A question that names a mine is searched in that mine's report only, and the reader should know | Always announcing the size of the whole collection |
 | Filters remain in the server and the command line. They are strict, and the answer says what they leave out | A question about Fekola with the filter on Chirano must not be answered with Chirano's figures | Letting the question override the filter |
-| The server listens on this computer only, under its own names only | It has no accounts, and each question costs a little money | Opening it to the network |
+| At home, the server listens on this computer only. On a server, only Caddy can be reached, under the declared name | It has no accounts, and each question costs a little money | Opening it directly |
+| A limit per visitor and per day, and a spending limit on the key | A public page is also visited by robots. The first two are in memory and forgotten at a restart, the third is kept by OpenRouter | Accounts for visitors |
+| What differs between machines is read from the environment | The same code and the same image run everywhere | A configuration file for each machine |
+| The image has the processor-only torch, and neither the reports nor the model | Rented servers have no graphics card. Search takes 0.3 s without one. The data is large and belongs to the machine | One image with everything, over 5 GB |
+| The log has one line for each question, without the question or the visitor | Enough to see failures, cost and speed | Keeping the questions, which would need the visitors' agreement |
 | Only hosts that do not keep or train on the data | A habit worth having, even though these reports are public | Any host |
 
 ## Measured search quality
@@ -146,7 +150,7 @@ that change places, and two figures with the same unit in one sentence.
 
 ## Out of scope for the first version
 
-Reading maps and charts, agents, user accounts and online hosting.
+Reading maps and charts, agents and user accounts.
 
 ## Known limits
 
