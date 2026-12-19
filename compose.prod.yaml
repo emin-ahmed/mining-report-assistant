@@ -1,0 +1,39 @@
+# On a server: the application, its database, and a doorman with HTTPS. Only the doorman can be reached from outside.
+# docker compose -f compose.prod.yaml up -d --build
+name: mining-report-assistant-prod
+
+x-always: &always
+  restart: unless-stopped  # back by itself after a crash or a reboot
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+services:
+  app:
+    <<: *always
+    build: .
+    command: ["serve", "--host", "0.0.0.0", "--model", "${MODEL:-deepseek}"]
+    environment:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?put it in .env}
+      ALLOWED_HOSTS: ${DOMAIN:?put the public name in .env}
+      QUESTIONS_PER_HOUR: ${QUESTIONS_PER_HOUR:-10}
+      QUESTIONS_PER_DAY: ${QUESTIONS_PER_DAY:-200}
+      QDRANT_URL: http://qdrant:6333
+      FORWARDED_ALLOW_IPS: "*"  # the visitor's address comes from the doorman, the only one who can reach this container
+    volumes: ["./data:/app/data"]
+    depends_on: [qdrant]
+
+  qdrant:
+    <<: *always
+    image: qdrant/qdrant:v1.20.4
+    environment: { QDRANT__TELEMETRY_DISABLED: "true" }
+    volumes: ["./data/qdrant:/qdrant/storage"]
+
+  caddy:
+    <<: *always
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    environment: { DOMAIN: "${DOMAIN}" }
+    volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    depends_on: [app]
+
+volumes:
+  caddy:  # the certificates

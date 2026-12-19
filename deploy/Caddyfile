@@ -1,0 +1,13 @@
+# The doorman: gets and renews the HTTPS certificate by itself, and passes visitors to the application.
+{$DOMAIN} {
+	encode gzip
+	request_body {
+		max_size 10KB
+	}
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+	reverse_proxy app:8000
+}

@@ -1,0 +1,9 @@
+# Never in the image: secrets, data, and what is rebuilt inside
+.env
+.git
+.venv
+data
+**/node_modules
+web/dist
+**/__pycache__
+.pytest_cache
